@@ -20,6 +20,21 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+// --- Demo mode helper ------------------------------------------------------
+/**
+ * Whether demo-only features (like showing the OTP on screen) are allowed.
+ * Enabled automatically on localhost; can be overridden with DEMO_MODE=1/0
+ * in the environment or .env file. Always off on a public host by default.
+ */
+function demo_mode_enabled() {
+    $flag = getenv('DEMO_MODE');
+    if ($flag !== false && $flag !== '') {
+        return in_array(strtolower((string) $flag), ['1', 'true', 'yes', 'on'], true);
+    }
+    $host = strtolower((string) (parse_url('http://' . ($_SERVER['HTTP_HOST'] ?? ''), PHP_URL_HOST) ?: ''));
+    return in_array($host, ['localhost', '127.0.0.1', '::1'], true);
+}
+
 // --- Shared database connection ---------------------------------------------
 require_once __DIR__ . '/db.php';
 

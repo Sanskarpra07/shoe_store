@@ -9,7 +9,8 @@
  * --------------------------------------------------------------------------
  */
 
-// --- Load database credentials ---------------------------------------------
+// --- Load environment (.env) + database credentials -------------------------
+require_once __DIR__ . '/env.php';
 require_once __DIR__ . '/db_config.php';
 
 // --- Open the shared connection ---------------------------------------------

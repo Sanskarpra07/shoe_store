@@ -41,7 +41,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 "Your password reset OTP is: $otp\nIt expires in 10 minutes.\n\n- MegaFoot");
 
             $_SESSION['pending_otp_email'] = $email;
-            $_SESSION['pending_otp_code']  = $otp; // Demo display fallback
+            if (demo_mode_enabled()) {
+                $_SESSION['pending_otp_code'] = $otp; // Demo display only, never in production
+            }
             $_SESSION['pending_otp_mode']  = 'reset';
             header("Location: verify_otp.php");
             exit();

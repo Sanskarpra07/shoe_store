@@ -84,6 +84,21 @@ if (!empty($errors)) {
     exit();
 }
 
+// ---------- Payment credentials guard ----------
+// Do not create a pending order when the chosen gateway has no credentials.
+if (!payment_method_configured($payment)) {
+    $_SESSION['checkout_errors'] = [
+        "Online payments are not configured yet. Please ask the store owner to set the "
+        . "gateway keys in .env (see .env.example), or choose Cash on Delivery instead."
+    ];
+    $_SESSION['checkout_data'] = [
+        'name' => $name, 'email' => $email, 'phone' => $phone,
+        'address' => $address, 'payment' => $payment, 'delivery_slot' => $slot
+    ];
+    header("Location: checkout.php");
+    exit();
+}
+
 // ---------- Validate stock ----------
 foreach ($cart_items as $item) {
     if ($item['qty'] > $item['stock']) {

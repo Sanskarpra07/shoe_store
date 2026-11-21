@@ -60,7 +60,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     "Your OTP verification code is: $otp\nIt expires in 10 minutes.\n\n- MegaFoot");
 
                 $_SESSION['pending_otp_email'] = $email;
-                $_SESSION['pending_otp_code']  = $otp; // Demo display fallback
+                if (demo_mode_enabled()) {
+                    $_SESSION['pending_otp_code'] = $otp; // Demo display only, never in production
+                }
                 $_SESSION['pending_otp_mode']  = 'register';
                 header("Location: verify_otp.php");
                 exit();

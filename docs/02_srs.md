@@ -582,7 +582,7 @@ Stores the inventory audit trail.
 | Gateway URL        | `ESEWA_URL` in `backend/payment_config.php` — `https://rc-epay.esewa.com.np/api/epay/main/v2/form` (classic `uat.esewa.com.np/epay/main` is retired) |
 | Parameters Sent    | `amount`, `tax_amount`, `total_amount`, `transaction_uuid`, `product_code`, `product_service_charge`, `product_delivery_charge`, `success_url`, `failure_url`, `signed_field_names`, `signature` |
 | Signature          | `base64(hmac_sha256(secret, "total_amount=X,transaction_uuid=Y,product_code=Z"))` |
-| Secret Key         | `ESEWA_SECRET_KEY` from `backend/payment_config.php` (sandbox `8gBm/:&EnhH.1/q`)           |
+| Secret Key         | `ESEWA_SECRET_KEY` loaded from environment variables / git-ignored `.env` (value not stored in the repository) |
 | Success/Failure    | On return `esewa_success.php` receives base64 `data`, verifies the signature and calls `ESEWA_STATUS_URL` (status API) before completing the order; `esewa_failure.php` marks the order failed |
 | Mode               | Sandbox (no real money movement); test wallet login `9711111111` / `Test@123`, OTP `123456` |
 

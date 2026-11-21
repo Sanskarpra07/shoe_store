@@ -22,6 +22,13 @@ if (!isset($_SESSION['username']) || !isset($_SESSION['role']) || !in_array($_SE
     exit();
 }
 
+// Seeded accounts cannot use the admin panel until they set a new password.
+// change_password.php is standalone, so it is never blocked by this guard.
+if (!empty($_SESSION['must_change_password'])) {
+    header("Location: change_password.php");
+    exit();
+}
+
 // --- Shared database connection -------------------------------------------
 require_once __DIR__ . '/../../backend/db.php';
 

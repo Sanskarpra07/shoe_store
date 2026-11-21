@@ -37,11 +37,14 @@ if (isset($_POST['resend'])) {
     mysqli_stmt_bind_param($stmt, "sss", $otp, $otp_expiry, $email);
     mysqli_stmt_execute($stmt);
 
-    $_SESSION['pending_otp_code'] = $otp;
+    // Keep a copy only when demo mode is allowed; never expose it in production.
+    if (demo_mode_enabled()) {
+        $_SESSION['pending_otp_code'] = $otp;
+        $demo_otp = $otp;
+    }
     @mail($email, "MegaFoot Email Verification",
         "Your new OTP verification code is: $otp\nIt expires in 10 minutes.\n\n- MegaFoot");
     $success = "A new OTP has been sent to your email.";
-    $demo_otp = $otp;
 }
 
 // ---------- Handle OTP verification --------------------------
@@ -124,7 +127,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['verify'])) {
                         Enter it below to <?= $mode === 'reset' ? 'confirm your identity' : 'verify your account' ?>.
                     </p>
 
-                    <?php if (!empty($demo_otp)): ?>
+                    <?php if (demo_mode_enabled() && !empty($demo_otp)): ?>
                         <div class="alert alert-info py-2 small">
                             <strong>Demo Mode:</strong> Since mail is not configured on localhost,
                             your OTP is <span class="fw-bold fs-5"><?= htmlspecialchars($demo_otp) ?></span>

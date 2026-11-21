@@ -36,7 +36,11 @@ if ($user && password_verify($password, $user['password_eg'])) {
     $_SESSION['logged_in'] = true;
     $_SESSION['username']  = $user['username'];
     $_SESSION['role']      = $user['role'];
-    header("Location: dashboard.php");
+    $_SESSION['must_change_password'] = !empty($user['must_change_password']);
+
+    // Seeded / newly created staff accounts must set their own password first.
+    $target = $_SESSION['must_change_password'] ? 'change_password.php' : 'dashboard.php';
+    header("Location: " . $target);
     exit();
 } else {
     $_SESSION['error_message'] = "Invalid Username or Password";

@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS users (
     username VARCHAR(50) NOT NULL UNIQUE,
     password_eg VARCHAR(200) NOT NULL,
     role ENUM('admin','staff') NOT NULL DEFAULT 'staff',
+    must_change_password TINYINT(1) NOT NULL DEFAULT 0,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -143,12 +144,12 @@ CREATE TABLE IF NOT EXISTS reviews (
 -- Sample Customers (password: customer123)
 INSERT IGNORE INTO customers (id, full_name, email, phone, password_eg, is_verified, address, created_at) VALUES
     (11, 'Sita Sharma', 'sita@example.com', '9841000000', '$2y$10$fiAOWiQVUfx9LOjnQqyyIu1OVb03fwyNMUCKX8Qq3y8r5hvd9UDc6', 1, 'Baneshwor, Kathmandu', '2026-09-04 18:26:48'),
-    (15, 'Sanskar Pradhan', 'pradhansanskar07@gmail.com', '9745967580', '$2y$10$QjmicbKw5D3g8sZD/K6UVezKVRAbW1tZTMy/yGm9AQbimhbZMZ21u', 1, NULL, '2026-09-07 13:50:57');
+    (15, 'Demo Customer', 'demo.customer@example.com', '9800000000', '$2y$10$QjmicbKw5D3g8sZD/K6UVezKVRAbW1tZTMy/yGm9AQbimhbZMZ21u', 1, 'Kathmandu, Nepal', '2026-09-07 13:50:57');
 
--- Sample Users (password: password)
-INSERT IGNORE INTO users (username, password_eg, role) VALUES
-    ('admin', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'admin'),
-    ('staff1', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'staff');
+-- Sample Users (password: password). They must set a new password on first login.
+INSERT IGNORE INTO users (username, password_eg, role, must_change_password) VALUES
+    ('admin', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'admin', 1),
+    ('staff1', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'staff', 1);
 
 -- Sample Categories
 INSERT IGNORE INTO categories (name, icon, description) VALUES
@@ -190,7 +191,7 @@ INSERT IGNORE INTO products (id, product_name, description, price, discount_pric
 -- Sample Orders
 INSERT IGNORE INTO orders (id, customer_id, customer_name, customer_email, customer_phone, customer_address, total_amount, payment_method, payment_status, status, delivery_slot, created_at) VALUES
     (1, NULL, 'John Doe', 'john@test.com', '9841234567', 'Kathmandu Nepal', 269.97, 'cod', 'pending', 'pending', NULL, '2026-09-04 16:37:25'),
-    (14, 15, 'Sanskar Pradhan', 'pradhansanskar07@gmail.com', '9745967580', 'Mangal Bazzar', 99.99, 'cod', 'completed', 'pending', '', '2026-09-07 14:12:05');
+    (14, 15, 'Demo Customer', 'demo.customer@example.com', '9800000000', 'Kathmandu, Nepal', 99.99, 'cod', 'completed', 'pending', '', '2026-09-07 14:12:05');
 
 -- Sample Order Items
 INSERT IGNORE INTO order_items (id, order_id, product_id, quantity, price) VALUES

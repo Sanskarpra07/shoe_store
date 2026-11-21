@@ -141,6 +141,9 @@ inventory and orders.
 - Passwords are **hashed** (`password_hash` / `password_verify`).
 - Admin pages require a **session** with the correct role.
 - User input is validated; database queries mostly use **prepared statements**.
+- Payment secrets are read from **environment variables / a git-ignored `.env`**, never from source files.
+- Seeded staff accounts are forced to **change their password on first login**.
+- The demo OTP display is **limited to localhost** (override with `DEMO_MODE`).
 
 ---
 
@@ -151,8 +154,9 @@ inventory and orders.
 - Payments are integrated in sandbox mode (safe for demonstration).
 
 ### Limitations
-- OTP email verification runs in **demo mode** — no real mail server is configured,
-  so the OTP is displayed on screen. Replace `@mail()`/SMTP with a live service for production.
+- OTP email verification runs in **demo mode on localhost only** — no real mail server is
+  configured, so the OTP is displayed on screen there. On public hosts it is never shown;
+  configure real mail delivery (`@mail()`/SMTP) for production.
 - Payment gateways are in **test mode**; live credentials are needed for real money.
 - Vanilla PHP codebase (no PHP framework) — suited for a classroom project.
 
@@ -226,9 +230,22 @@ C:\xampp\mysql\bin\mysql.exe -u root shoe_store_db < database\setup.sql
 > folder (an `.htaccess` rewrite maps root pages to the `frontend/` directory).
 
 ### Step 5 — Configure payments (optional)
-Edit `backend/payment_config.php` to add your own eSewa / Khalti **sandbox** credentials.
+Copy `.env.example` to `.env` in the project root and fill in your own eSewa / Khalti
+**sandbox** credentials. On shared hosting, set the same names as environment
+variables in the control panel instead. Secrets are never stored in source files
+or git: `.env` is git-ignored and blocked from HTTP by `.htaccess`.
+
+```env
+ESEWA_MERCHANT_CODE=EPAYTEST
+ESEWA_SECRET_KEY=your-esewa-uat-secret
+KHALTI_SECRET_KEY=your-khalti-sandbox-secret
+KHALTI_PUBLIC_KEY=your-khalti-sandbox-public-key
+```
+
 Callback URLs (eSewa success/failure, Khalti callback) are generated automatically
-from the current site URL.
+from the current site URL. If a key is missing, checkout shows a clear setup error
+instead of creating an unpaid order. Set `DEMO_MODE=0` on a public host to keep the
+demo OTP hidden (it is already hidden by default outside localhost).
 
 ---
 
@@ -242,7 +259,13 @@ from the current site URL.
 
 - **Admin / Staff login:** `/admin/login.php` (username + password).
 - **Customer login:** `/login.php` (email + password). For a **new** registration
-  the 6-digit OTP is shown on the verification page (demo mode).
+  the 6-digit OTP is shown on the verification page only on localhost (demo mode).
+
+> The seeded admin / staff accounts use a **temporary password**. On first login they
+> are sent to `change_password.php` and cannot open any other admin page until they
+> set their own password. For a real deployment, remove the seeded demo accounts
+> from `database/setup.sql` entirely. If upgrading an existing database, re-import
+> `database/setup.sql` (or add the `must_change_password` column to `users`).
 
 ---
 
@@ -292,9 +315,10 @@ Test-wallet behaviour notes:
 
 ### Where the credentials live
 
-- `backend/payment_config.php` holds the eSewa merchant code (`EPAYTEST`), secret
-  key and UAT URLs, and the Khalti sandbox secret/public keys. Callback URLs are
-  generated automatically from the current site URL.
+- `backend/payment_config.php` **reads** the eSewa merchant code (`EPAYTEST`), secret
+  key and UAT URLs, and the Khalti sandbox secret/public keys from environment
+  variables / `.env`. No credentials are committed to the repository. Callback URLs
+  are generated automatically from the current site URL.
 
 ---
 

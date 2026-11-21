@@ -46,7 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             // Hash the password and insert the new account.
             $hashed_password = password_hash($password, PASSWORD_DEFAULT);
-            $stmt = mysqli_prepare($conn, "INSERT INTO users (username, password_eg, role) VALUES (?, ?, ?)");
+            $stmt = mysqli_prepare($conn, "INSERT INTO users (username, password_eg, role, must_change_password) VALUES (?, ?, ?, 1)");
             mysqli_stmt_bind_param($stmt, "sss", $username, $hashed_password, $role);
 
             if (mysqli_stmt_execute($stmt)) {
