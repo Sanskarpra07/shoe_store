@@ -95,67 +95,82 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </head>
 <body>
 
-<!-- ======== NAVBAR ======== -->
+<!-- ======== Navbar ======== -->
 <?php frontend_navbar(); ?>
 
-<!-- ======== PAGE CONTENT ======== -->
-<div class="container py-5">
-    <div class="row justify-content-center">
-        <div class="col-md-6 col-lg-5">
-            <div class="card shadow-sm border-0 rounded-3">
-                <div class="card-header text-center py-4 fw-bold" style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); color:#fff;">
-                    <i class="bi bi-person-plus me-2"></i>Create Account
+<!-- ======== Register ======== -->
+<main class="auth-section">
+    <div class="container">
+        <div class="auth-shell">
+            <aside class="auth-aside">
+                <span class="eyebrow eyebrow--light">Join MegaFoot</span>
+                <h2>Create an account and never miss a drop.</h2>
+                <p>Save your details for faster checkout, keep a wishlist and follow every order from dispatch to doorstep.</p>
+                <ul class="auth-perks">
+                    <li><i class="bi bi-check-circle"></i>Free delivery on every order</li>
+                    <li><i class="bi bi-check-circle"></i>30-day easy returns</li>
+                    <li><i class="bi bi-check-circle"></i>Secure payments with eSewa &amp; Khalti</li>
+                </ul>
+            </aside>
+
+            <div class="auth-card card">
+                <div class="card-header">
+                    <i class="bi bi-person-plus me-2"></i>Create your account
                 </div>
-                <div class="card-body p-4">
+                <div class="card-body">
                     <?php if (!empty($errors)): ?>
                         <div class="alert alert-danger py-2 small">
-                            <?php foreach ($errors as $e) echo "<div>$e</div>"; ?>
+                            <?php foreach ($errors as $e): ?>
+                                <div><?= htmlspecialchars($e) ?></div>
+                            <?php endforeach; ?>
                         </div>
                     <?php endif; ?>
 
-                    <!-- ======== REGISTER FORM ======== -->
                     <form method="POST" action="register.php">
                         <?= mf_csrf_field() ?>
                         <div class="mb-3">
-                            <label class="form-label fw-semibold small">Full Name <span class="text-danger">*</span></label>
-                            <input type="text" name="full_name" class="form-control" required
+                            <label class="form-label" for="reg-name">Full name <span class="text-danger">*</span></label>
+                            <input type="text" id="reg-name" name="full_name" class="form-control" required
                                    value="<?= htmlspecialchars($_POST['full_name'] ?? '') ?>">
                         </div>
                         <div class="mb-3">
-                            <label class="form-label fw-semibold small">Email <span class="text-danger">*</span></label>
-                            <input type="email" name="email" class="form-control" required
+                            <label class="form-label" for="reg-email">Email <span class="text-danger">*</span></label>
+                            <input type="email" id="reg-email" name="email" class="form-control" required
                                    value="<?= htmlspecialchars($_POST['email'] ?? '') ?>">
                         </div>
                         <div class="mb-3">
-                            <label class="form-label fw-semibold small">Phone</label>
-                            <input type="text" name="phone" class="form-control"
+                            <label class="form-label" for="reg-phone">Phone</label>
+                            <input type="text" id="reg-phone" name="phone" class="form-control"
                                    value="<?= htmlspecialchars($_POST['phone'] ?? '') ?>">
                         </div>
-                        <div class="mb-3">
-                            <label class="form-label fw-semibold small">Password <span class="text-danger">*</span></label>
-                            <input type="password" name="password" class="form-control" required minlength="6">
-                        </div>
-                        <div class="mb-4">
-                            <label class="form-label fw-semibold small">Confirm Password <span class="text-danger">*</span></label>
-                            <input type="password" name="confirm_password" class="form-control" required minlength="6">
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label" for="reg-password">Password <span class="text-danger">*</span></label>
+                                <input type="password" id="reg-password" name="password" class="form-control" required minlength="6">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="reg-confirm">Confirm password <span class="text-danger">*</span></label>
+                                <input type="password" id="reg-confirm" name="confirm_password" class="form-control" required minlength="6">
+                            </div>
                         </div>
                         <button type="submit" class="btn btn-accent w-100">
-                            <i class="bi bi-envelope-check me-1"></i>Register & Get OTP
+                            <i class="bi bi-envelope-check me-1"></i>Create account &amp; get code
                         </button>
                     </form>
-                    <p class="text-center mt-3 small mb-0">
-                        Already have an account? <a href="login.php">Login here</a>
+
+                    <p class="text-center mt-4 mb-0 small">
+                        Already have an account? <a href="login.php" class="fw-semibold">Sign in</a>
                     </p>
                 </div>
             </div>
         </div>
     </div>
-</div>
+</main>
 
-<!-- ======== FOOTER ======== -->
+<!-- ======== Footer ======== -->
 <?php frontend_footer(); ?>
 
-<!-- ======== SCRIPTS ======== -->
+<!-- ======== Scripts ======== -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

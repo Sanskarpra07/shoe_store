@@ -87,143 +87,136 @@ $cart_count = array_sum($cart);
 </head>
 <body>
 
-<!-- ======== NAVBAR ======== -->
-<nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+<!-- ======== Navbar ======== -->
+<?php frontend_navbar('cart'); ?>
+
+<!-- ======== Page head ======== -->
+<header class="page-head">
     <div class="container">
-        <a class="navbar-brand d-flex align-items-center" href="index.php">
-            <img src="assets/img/megafoot.jpg" alt="MegaFoot" class="navbar-logo"></a>
-        <div class="collapse navbar-collapse">
-            <ul class="navbar-nav ms-auto">
-                <li class="nav-item">
-                    <a class="nav-link active" href="cart.php">
-                        <i class="bi bi-cart3 me-1"></i>Cart
-                        <?php if ($cart_count > 0): ?>
-                            <span class="badge bg-danger"><?= $cart_count ?></span>
-                        <?php endif; ?>
-                    </a>
-                </li>
-                <?php if (is_customer_logged_in()): ?>
-                    <li class="nav-item"><a class="nav-link" href="my_account.php"><i class="bi bi-person me-1"></i><?= htmlspecialchars($_SESSION['customer_name'] ?? 'Account') ?></a></li>
-                <?php else: ?>
-                    <li class="nav-item">
-                        <a class="nav-link" href="login.php"><i class="bi bi-person me-1"></i>Login</a>
-                    </li>
-                <?php endif; ?>
-            </ul>
-        </div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="index.php">Home</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Cart</li>
+            </ol>
+        </nav>
+        <span class="eyebrow">Your selection</span>
+        <h1>Shopping cart</h1>
+        <p><?= $cart_count > 0 ? $cart_count . ' item' . ($cart_count === 1 ? '' : 's') . ' ready for checkout.' : 'Your cart is waiting for something good.' ?></p>
     </div>
-</nav>
+</header>
 
-<!-- ======== CART CONTENT ======== -->
-<div class="container py-5">
-    <h2 class="section-title">Shopping Cart</h2>
-
+<!-- ======== Cart content ======== -->
+<div class="container pb-5">
     <!-- Cart error flash -->
     <?php if (!empty($_SESSION['cart_error'])): ?>
-        <div class="alert alert-danger">
+        <div class="alert alert-danger mb-4">
             <?= htmlspecialchars($_SESSION['cart_error']) ?>
         </div>
         <?php unset($_SESSION['cart_error']); ?>
     <?php endif; ?>
 
-    <!-- Empty cart state -->
     <?php if (empty($cart_items)): ?>
-        <div class="text-center py-5">
-            <i class="bi bi-cart-x fs-1 text-muted"></i>
-            <h4 class="text-muted mt-3">Your cart is empty</h4>
-            <a href="shop.php" class="btn btn-accent mt-2">Start Shopping</a>
+        <div class="panel empty-state">
+            <i class="bi bi-bag"></i>
+            <h4>Your cart is empty</h4>
+            <p>Browse the collection and add a pair you love.</p>
+            <a href="shop.php" class="btn btn-accent">Start shopping <i class="bi bi-arrow-right ms-1"></i></a>
         </div>
     <?php else: ?>
-        <!-- Cart items update form -->
-        <form method="POST" action="cart.php">
-            <?= mf_csrf_field() ?>
-            <input type="hidden" name="update_cart" value="1">
-            <div class="table-responsive">
-                <table class="table align-middle cart-table">
-                    <thead>
-                        <tr>
-                            <th>Product</th>
-                            <th>Price</th>
-                            <th style="width:150px;">Quantity</th>
-                            <th>Total</th>
-                            <th class="text-center">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                    <?php foreach ($cart_items as $item): ?>
-                        <tr>
-                            <td>
-                                <div class="d-flex align-items-center">
-                                    <div class="cart-item-thumb me-3">
-                                        <?php if (!empty($item['image'])): ?>
-                                            <img src="<?= htmlspecialchars($item['image']) ?>" alt="<?= htmlspecialchars($item['product_name']) ?>">
-                                        <?php else: ?>
-                                            <div class="placeholder"><i class="bi bi-basket text-muted fs-4"></i></div>
-                                        <?php endif; ?>
-                                    </div>
-                                    <div>
-                                        <h6 class="mb-0 fw-bold"><?= htmlspecialchars($item['product_name']) ?></h6>
-                                        <?php if ($item['color']): ?>
-                                            <small class="text-muted"><i class="bi bi-palette me-1"></i><?= htmlspecialchars($item['color']) ?></small>
-                                        <?php endif; ?>
-                                        <?php if ($item['size']): ?>
-                                            <br><small class="text-muted">Size: <?= htmlspecialchars($item['size']) ?></small>
-                                        <?php endif; ?>
-                                    </div>
-                                </div>
-                            </td>
-                            <td>NPR <?= number_format($item['discount_price'] ?: $item['price'], 2) ?></td>
-                            <td>
-                                <input type="number" name="quantity[<?= $item['id'] ?>]" class="form-control form-control-sm"
-                                       value="<?= $item['qty'] ?>" min="1" max="<?= $item['stock'] ?>">
-                            </td>
-                            <td class="fw-bold">NPR <?= number_format($item['line_total'], 2) ?></td>
-                            <td class="text-center">
-                                <button type="submit" name="remove_item" value="<?= $item['id'] ?>"
-                                        class="btn btn-sm btn-outline-danger" data-confirm="Remove this item?"
-                                        formnovalidate>
-                                    <i class="bi bi-trash"></i>
-                                </button>
-                            </td>
-                        </tr>
-                    <?php endforeach; ?>
-                    </tbody>
-                </table>
-            </div>
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="panel cart-panel">
+                    <form method="POST" action="cart.php">
+                        <?= mf_csrf_field() ?>
+                        <input type="hidden" name="update_cart" value="1">
+                        <div class="table-responsive">
+                            <table class="table align-middle cart-table">
+                                <thead>
+                                    <tr>
+                                        <th>Product</th>
+                                        <th>Price</th>
+                                        <th style="width:140px;">Quantity</th>
+                                        <th>Total</th>
+                                        <th class="text-end">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                <?php foreach ($cart_items as $item): ?>
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="cart-item-thumb me-3">
+                                                    <?php if (!empty($item['image'])): ?>
+                                                        <img src="<?= htmlspecialchars($item['image']) ?>" alt="<?= htmlspecialchars($item['product_name']) ?>">
+                                                    <?php else: ?>
+                                                        <div class="placeholder"><i class="bi bi-basket fs-4"></i></div>
+                                                    <?php endif; ?>
+                                                </div>
+                                                <div>
+                                                    <h6 class="mb-0"><?= htmlspecialchars($item['product_name']) ?></h6>
+                                                    <small class="text-muted">
+                                                        <?php if ($item['color']): ?><i class="bi bi-palette me-1"></i><?= htmlspecialchars($item['color']) ?><?php endif; ?>
+                                                        <?php if ($item['size']): ?> · Size <?= htmlspecialchars($item['size']) ?><?php endif; ?>
+                                                    </small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="text-nowrap">NPR <?= number_format($item['discount_price'] ?: $item['price'], 2) ?></td>
+                                        <td>
+                                            <input type="number" name="quantity[<?= (int) $item['id'] ?>]" class="form-control form-control-sm"
+                                                   value="<?= (int) $item['qty'] ?>" min="1" max="<?= (int) $item['stock'] ?>">
+                                        </td>
+                                        <td class="fw-bold text-nowrap">NPR <?= number_format($item['line_total'], 2) ?></td>
+                                        <td class="text-end">
+                                            <button type="submit" name="remove_item" value="<?= (int) $item['id'] ?>"
+                                                    class="btn btn-sm btn-outline-danger" data-confirm="Remove this item?"
+                                                    formnovalidate title="Remove item">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                <?php endforeach; ?>
+                                </tbody>
+                            </table>
+                        </div>
 
-            <div class="d-flex justify-content-between align-items-center mt-3">
-                <a href="shop.php" class="btn btn-outline-dark">
-                    <i class="bi bi-arrow-left me-1"></i>Continue Shopping
-                </a>
-                <div class="d-flex gap-2">
-                    <button type="submit" name="clear_cart" value="1" class="btn btn-outline-danger" data-confirm="Clear cart?" formnovalidate>Clear Cart</button>
-                    <button type="submit" class="btn btn-dark">Update Cart</button>
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+                            <a href="shop.php" class="btn btn-outline-dark">
+                                <i class="bi bi-arrow-left me-1"></i>Continue shopping
+                            </a>
+                            <div class="d-flex gap-2">
+                                <button type="submit" name="clear_cart" value="1" class="btn btn-outline-danger" data-confirm="Clear the whole cart?" formnovalidate>Clear cart</button>
+                                <button type="submit" class="btn btn-dark">Update cart</button>
+                            </div>
+                        </div>
+                    </form>
                 </div>
             </div>
-        </form>
 
-        <!-- ======== ORDER SUMMARY SIDEBAR ======== -->
-        <div class="row justify-content-end mt-4">
-            <div class="col-md-4">
+            <!-- Order summary -->
+            <div class="col-lg-4">
                 <div class="summary-card">
-                    <div class="card-header"><i class="bi bi-receipt me-2"></i>Order Summary</div>
+                    <div class="card-header"><i class="bi bi-receipt me-2"></i>Order summary</div>
                     <div class="card-body">
                         <div class="d-flex justify-content-between mb-2">
-                            <span>Subtotal (<?= $cart_count ?> items)</span>
+                            <span>Subtotal (<?= $cart_count ?> item<?= $cart_count === 1 ? '' : 's' ?>)</span>
                             <span>NPR <?= number_format($total, 2) ?></span>
                         </div>
                         <div class="d-flex justify-content-between mb-2">
                             <span>Shipping</span>
-                            <span class="text-success">Free</span>
+                            <span class="text-success fw-semibold">Free</span>
                         </div>
                         <hr>
                         <div class="d-flex justify-content-between fw-bold fs-5">
                             <span>Total</span>
-                            <span class="text-success">NPR <?= number_format($total, 2) ?></span>
+                            <span>NPR <?= number_format($total, 2) ?></span>
                         </div>
                         <a href="checkout.php" class="btn btn-accent w-100 mt-3 btn-lg">
-                            Proceed to Checkout <i class="bi bi-arrow-right ms-1"></i>
+                            Proceed to checkout <i class="bi bi-arrow-right ms-1"></i>
                         </a>
+                        <p class="text-muted small text-center mt-3 mb-0">
+                            <i class="bi bi-shield-check me-1"></i>Secure checkout · Free returns
+                        </p>
                     </div>
                 </div>
             </div>
@@ -231,9 +224,10 @@ $cart_count = array_sum($cart);
     <?php endif; ?>
 </div>
 
+<!-- ======== Footer ======== -->
 <?php frontend_footer(); ?>
 
-<!-- ======== SCRIPTS ======== -->
+<!-- ======== Scripts ======== -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

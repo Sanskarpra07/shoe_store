@@ -77,34 +77,46 @@ function price_label($price) {
 function frontend_navbar($active = '') {
     $cart_count = get_cart_count();
     ?>
-    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+    <!-- Slim announcement bar -->
+    <div class="topbar d-none d-md-block">
+        <div class="container">
+            <span><i class="bi bi-truck me-2"></i><strong>Free delivery</strong> on every order across Nepal</span>
+            <div class="topbar-links">
+                <span><i class="bi bi-arrow-repeat me-1"></i>30-day easy returns</span>
+                <a href="track_order.php"><i class="bi bi-box-seam me-1"></i>Track your order</a>
+            </div>
+        </div>
+    </div>
+
+    <nav class="navbar navbar-expand-lg navbar-light sticky-top">
         <div class="container">
             <!-- Brand / logo -->
-            <a class="navbar-brand d-flex align-items-center" href="index.php">
-                <img src="assets/img/megafoot.jpg" alt="MegaFoot" class="navbar-logo"></a>
+            <a class="navbar-brand d-flex align-items-center" href="index.php" aria-label="MegaFoot home">
+                <img src="assets/img/megafoot.jpg" alt="MegaFoot" class="navbar-logo">
+            </a>
 
             <!-- Mobile toggler -->
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
             </button>
 
             <div class="collapse navbar-collapse" id="navbarNav">
                 <!-- Primary page links -->
-                <ul class="navbar-nav me-auto">
+                <ul class="navbar-nav me-auto ms-lg-3">
                     <li class="nav-item"><a class="nav-link <?= $active === 'home' ? 'active' : '' ?>" href="index.php">Home</a></li>
                     <li class="nav-item"><a class="nav-link <?= $active === 'shop' ? 'active' : '' ?>" href="shop.php">Shop</a></li>
                     <li class="nav-item"><a class="nav-link <?= $active === 'track' ? 'active' : '' ?>" href="track_order.php">Track Order</a></li>
-                    <li class="nav-item"><a class="nav-link <?= $active === 'about' ? 'active' : '' ?>" href="about.php">About Us</a></li>
+                    <li class="nav-item"><a class="nav-link <?= $active === 'about' ? 'active' : '' ?>" href="about.php">About</a></li>
                     <li class="nav-item"><a class="nav-link <?= $active === 'contact' ? 'active' : '' ?>" href="contact.php">Contact</a></li>
                 </ul>
 
                 <!-- Right side: cart + account/login links -->
-                <ul class="navbar-nav align-items-lg-center">
+                <ul class="navbar-nav align-items-lg-center gap-lg-1">
                     <li class="nav-item">
-                        <a class="nav-link" href="cart.php">
-                            <i class="bi bi-cart3 me-1"></i>Cart
+                        <a class="nav-link nav-cart <?= $active === 'cart' ? 'active' : '' ?>" href="cart.php">
+                            <i class="bi bi-bag"></i>Cart
                             <?php if ($cart_count > 0): ?>
-                                <span class="badge bg-danger"><?= $cart_count ?></span>
+                                <span class="badge"><?= $cart_count ?></span>
                             <?php endif; ?>
                         </a>
                     </li>
@@ -127,7 +139,7 @@ function frontend_navbar($active = '') {
                         <!-- Guest login / register links -->
                         <li class="nav-item"><a class="nav-link" href="login.php"><i class="bi bi-person me-1"></i>Login</a></li>
                         <li class="nav-item ms-lg-1">
-                            <a class="btn btn-outline-light btn-sm px-3" href="register.php"><i class="bi bi-person-plus me-1"></i>Register</a>
+                            <a class="btn btn-accent btn-sm px-3" href="register.php"><i class="bi bi-person-plus me-1"></i>Register</a>
                         </li>
                     <?php endif; ?>
                 </ul>
@@ -143,14 +155,17 @@ function frontend_navbar($active = '') {
  */
 function frontend_footer() {
     ?>
-    <footer class="footer pt-5 mt-5">
+    <footer class="footer">
         <div class="container">
-            <div class="row gy-4">
-                <!-- About / brand blurb + social links -->
-                <div class="col-lg-4 col-md-6 text-center text-md-start">
-                    <h5 class="mb-3"><i class="bi bi-bag-heart me-2"></i>MegaFoot</h5>
-                    <p class="small pe-lg-4">Your one-stop destination for premium footwear from the world's best brands. Quality you can feel, style you can trust.</p>
-                    <div class="d-flex gap-2 justify-content-center justify-content-md-start mt-3">
+            <div class="row gy-4 gy-lg-5">
+                <!-- Brand blurb + social links -->
+                <div class="col-lg-4 col-md-6">
+                    <a href="index.php" class="d-inline-flex align-items-center gap-2 mb-3 text-decoration-none">
+                        <i class="bi bi-bag-heart text-white fs-4"></i>
+                        <span class="h5 mb-0 text-white">MegaFoot</span>
+                    </a>
+                    <p class="pe-lg-4 mb-3">Premium footwear from the world's best brands — quality you can feel, style you can trust, delivered across Nepal.</p>
+                    <div class="d-flex gap-2 mt-3">
                         <a href="https://facebook.com" class="social-link" title="Facebook" target="_blank" rel="noopener"><i class="bi bi-facebook"></i></a>
                         <a href="https://instagram.com" class="social-link" title="Instagram" target="_blank" rel="noopener"><i class="bi bi-instagram"></i></a>
                         <a href="https://twitter.com" class="social-link" title="Twitter" target="_blank" rel="noopener"><i class="bi bi-twitter-x"></i></a>
@@ -158,34 +173,51 @@ function frontend_footer() {
                     </div>
                 </div>
 
-                <!-- Quick links column -->
-                <div class="col-lg-4 col-md-6 text-center text-md-start">
-                    <h6 class="mb-3">Quick Links</h6>
+                <!-- Shop links -->
+                <div class="col-6 col-lg-2 col-md-3">
+                    <h6 class="mb-3">Shop</h6>
                     <ul class="list-unstyled">
-                        <li class="mb-2"><a href="index.php" class="small"><i class="bi bi-chevron-right me-1" style="font-size:.7rem;"></i>Home</a></li>
-                        <li class="mb-2"><a href="shop.php" class="small"><i class="bi bi-chevron-right me-1" style="font-size:.7rem;"></i>Shop All Shoes</a></li>
-                        <li class="mb-2"><a href="track_order.php" class="small"><i class="bi bi-chevron-right me-1" style="font-size:.7rem;"></i>Track Order</a></li>
-                        <li class="mb-2"><a href="contact.php" class="small"><i class="bi bi-chevron-right me-1" style="font-size:.7rem;"></i>Contact Us</a></li>
-                        <li class="mb-2"><a href="about.php" class="small"><i class="bi bi-chevron-right me-1" style="font-size:.7rem;"></i>About Us</a></li>
-                        <li class="mb-2"><a href="my_account.php" class="small"><i class="bi bi-chevron-right me-1" style="font-size:.7rem;"></i>My Account</a></li>
+                        <li><a href="shop.php">All Shoes</a></li>
+                        <li><a href="shop.php?category=Running">Running</a></li>
+                        <li><a href="shop.php?category=Casual">Casual</a></li>
+                        <li><a href="shop.php?category=Sports">Sports</a></li>
+                        <li><a href="shop.php?category=Formal">Formal</a></li>
                     </ul>
                 </div>
 
-                <!-- Contact info column -->
-                <div class="col-lg-4 col-md-12 text-center text-lg-start">
-                    <h6 class="mb-3">Contact Us</h6>
-                    <p class="small mb-2"><i class="bi bi-geo-alt me-2"></i>Durbar Marg, Kathmandu, Nepal</p>
-                    <p class="small mb-2"><i class="bi bi-envelope me-2"></i>info@megafoot.com</p>
-                    <p class="small mb-2"><i class="bi bi-telephone me-2"></i>+977-1-456789</p>
-                    <p class="small"><i class="bi bi-clock me-2"></i>Sun - Fri: 9:00 AM - 8:00 PM</p>
+                <!-- Help links -->
+                <div class="col-6 col-lg-2 col-md-3">
+                    <h6 class="mb-3">Support</h6>
+                    <ul class="list-unstyled">
+                        <li><a href="track_order.php">Track Order</a></li>
+                        <li><a href="my_account.php">My Account</a></li>
+                        <li><a href="my_orders.php">My Orders</a></li>
+                        <li><a href="about.php">About Us</a></li>
+                        <li><a href="contact.php">Contact Us</a></li>
+                    </ul>
+                </div>
+
+                <!-- Contact info -->
+                <div class="col-lg-4 col-md-12">
+                    <h6 class="mb-3">Get in touch</h6>
+                    <p class="mb-2"><i class="bi bi-geo-alt me-2"></i>Durbar Marg, Kathmandu, Nepal</p>
+                    <p class="mb-2"><i class="bi bi-envelope me-2"></i><a href="mailto:info@megafoot.com">info@megafoot.com</a></p>
+                    <p class="mb-2"><i class="bi bi-telephone me-2"></i><a href="tel:+9771456789">+977-1-456789</a></p>
+                    <p class="mb-0"><i class="bi bi-clock me-2"></i>Sun – Fri: 9:00 AM – 8:00 PM</p>
                 </div>
             </div>
         </div>
 
         <!-- Copyright bar -->
-        <div class="border-top border-secondary mt-4 py-3">
-            <div class="container">
-                <p class="text-center small mb-0">&copy; 2026 MegaFoot. All rights reserved.</p>
+        <div class="border-top mt-5 py-3">
+            <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+                <p class="footer-bottom mb-0">&copy; 2026 MegaFoot. All rights reserved.</p>
+                <p class="footer-bottom mb-0 d-flex align-items-center gap-3">
+                    <span><i class="bi bi-shield-check me-1"></i>Secure payments</span>
+                    <span>eSewa</span>
+                    <span>Khalti</span>
+                    <span>COD</span>
+                </p>
             </div>
         </div>
     </footer>

@@ -91,26 +91,33 @@ $slots = mysqli_query($conn, "SELECT * FROM delivery_slots WHERE is_active = 1 O
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
     <link href="assets/css/frontend.css" rel="stylesheet">
-    <style>
-        .payment-option { border: 2px solid #dee2e6; border-radius: 10px; padding: 15px; cursor: pointer; transition: all .2s; }
-        .payment-option:hover { border-color: var(--accent); }
-        .payment-option.selected { border-color: var(--accent); background: #fff7f0; }
-        .payment-option .form-check-input { cursor: pointer; }
-    </style>
 </head>
 <body>
 
 <!-- ======== Navbar ======== -->
-<?php frontend_navbar(); ?>
+<?php frontend_navbar('cart'); ?>
 
-<!-- ======== Checkout Page ======== -->
-<div class="container py-5">
-    <h2 class="section-title">Checkout</h2>
+<!-- ======== Page head ======== -->
+<header class="page-head">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="index.php">Home</a></li>
+                <li class="breadcrumb-item"><a href="cart.php">Cart</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Checkout</li>
+            </ol>
+        </nav>
+        <span class="eyebrow">Almost there</span>
+        <h1>Checkout</h1>
+        <p>Add your delivery details and choose how you would like to pay.</p>
+    </div>
+</header>
 
-    <!-- Validation Errors -->
+<!-- ======== Checkout ======== -->
+<div class="container pb-5">
     <?php if (!empty($errors)): ?>
-        <div class="alert alert-danger">
-            <ul class="mb-0">
+        <div class="alert alert-danger mb-4">
+            <ul class="mb-0 ps-3">
                 <?php foreach ($errors as $e): ?>
                     <li><?= htmlspecialchars($e) ?></li>
                 <?php endforeach; ?>
@@ -120,42 +127,40 @@ $slots = mysqli_query($conn, "SELECT * FROM delivery_slots WHERE is_active = 1 O
 
     <div class="row g-4">
         <div class="col-lg-7">
-            <div class="card shadow-sm border-0 rounded-3 mb-4">
-                <div class="card-header bg-white fw-semibold py-3">
-                    <i class="bi bi-person me-2"></i>Shipping Information
-                </div>
+            <div class="panel checkout-panel mb-4">
+                <div class="card-header"><i class="bi bi-person me-2"></i>Shipping information</div>
                 <div class="card-body">
                     <form method="POST" action="process_order.php" id="checkout_form">
                         <?= mf_csrf_field() ?>
                         <div class="mb-3">
-                            <label class="form-label fw-semibold">Full Name <span class="text-danger">*</span></label>
-                            <input type="text" name="name" class="form-control" required
+                            <label class="form-label" for="co-name">Full name <span class="text-danger">*</span></label>
+                            <input type="text" id="co-name" name="name" class="form-control" required
                                    value="<?= htmlspecialchars($name) ?>">
                         </div>
                         <div class="row g-3 mb-3">
                             <div class="col-md-6">
-                                <label class="form-label fw-semibold">Email <span class="text-danger">*</span></label>
-                                <input type="email" name="email" class="form-control" required
+                                <label class="form-label" for="co-email">Email <span class="text-danger">*</span></label>
+                                <input type="email" id="co-email" name="email" class="form-control" required
                                        value="<?= htmlspecialchars($email) ?>">
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label fw-semibold">Phone</label>
-                                <input type="text" name="phone" class="form-control"
+                                <label class="form-label" for="co-phone">Phone</label>
+                                <input type="text" id="co-phone" name="phone" class="form-control"
                                        value="<?= htmlspecialchars($phone) ?>">
                             </div>
                         </div>
-                        <div class="mb-3">
-                            <label class="form-label fw-semibold">Shipping Address <span class="text-danger">*</span></label>
-                            <textarea name="address" class="form-control" rows="3" required
+                        <div class="mb-4">
+                            <label class="form-label" for="co-address">Shipping address <span class="text-danger">*</span></label>
+                            <textarea id="co-address" name="address" class="form-control" rows="3" required
                                       placeholder="Street, City, State, ZIP, Country"><?= htmlspecialchars($address) ?></textarea>
                         </div>
 
-                        <!-- ======== Delivery Slot ======== -->
-                        <h6 class="fw-bold mt-4 mb-3"><i class="bi bi-clock me-2 text-success"></i>Delivery Slot</h6>
+                        <!-- Delivery slot -->
+                        <h6 class="fw-bold mt-4 mb-3"><i class="bi bi-clock me-2 text-success"></i>Delivery slot</h6>
                         <div class="mb-4">
-                            <label class="form-label fw-semibold">Preferred Delivery Time</label>
-                            <select name="delivery_slot" class="form-select">
-                                <option value="">-- Select a delivery slot (optional) --</option>
+                            <label class="form-label" for="co-slot">Preferred delivery time</label>
+                            <select id="co-slot" name="delivery_slot" class="form-select">
+                                <option value="">Select a delivery slot (optional)</option>
                                 <?php while ($s = mysqli_fetch_assoc($slots)): ?>
                                     <option value="<?= htmlspecialchars($s['slot_name']) ?>"
                                         <?= $selected_slot === $s['slot_name'] ? 'selected' : '' ?>>
@@ -166,55 +171,54 @@ $slots = mysqli_query($conn, "SELECT * FROM delivery_slots WHERE is_active = 1 O
                             <small class="text-muted">Choose when you would like your order delivered.</small>
                         </div>
 
-                        <!-- ======== Payment Method ======== -->
-                        <h6 class="fw-bold mt-4 mb-3"><i class="bi bi-credit-card me-2 text-primary"></i>Select Payment Method</h6>
+                        <!-- Payment method -->
+                        <h6 class="fw-bold mt-4 mb-3"><i class="bi bi-credit-card me-2 text-primary"></i>Payment method</h6>
 
                         <div class="row g-3 mb-4">
                             <div class="col-md-4">
-                                <label class="payment-option d-block <?= $selected_payment === 'cod' ? 'selected' : '' ?>">
-                                    <input type="radio" name="payment_method" value="cod" class="form-check-input me-1"
+                                <label class="payment-option <?= $selected_payment === 'cod' ? 'selected' : '' ?>">
+                                    <input type="radio" name="payment_method" value="cod" class="form-check-input"
                                            <?= $selected_payment === 'cod' ? 'checked' : '' ?>>
-                                    <div class="d-flex align-items-center">
-                                        <i class="bi bi-cash-coin fs-3 text-success me-2"></i>
+                                    <div class="d-flex align-items-center gap-2 mt-2">
+                                        <i class="bi bi-cash-coin text-success"></i>
                                         <div>
                                             <strong>Cash on Delivery</strong>
-                                            <small class="text-muted d-block">Pay when delivered</small>
+                                            <small>Pay when delivered</small>
                                         </div>
                                     </div>
                                 </label>
                             </div>
                             <div class="col-md-4">
-                                <label class="payment-option d-block <?= $selected_payment === 'esewa' ? 'selected' : '' ?>">
-                                    <input type="radio" name="payment_method" value="esewa" class="form-check-input me-1"
+                                <label class="payment-option <?= $selected_payment === 'esewa' ? 'selected' : '' ?>">
+                                    <input type="radio" name="payment_method" value="esewa" class="form-check-input"
                                            <?= $selected_payment === 'esewa' ? 'checked' : '' ?>>
-                                    <div class="d-flex align-items-center">
-                                        <i class="bi bi-credit-card fs-3 text-danger me-2"></i>
+                                    <div class="d-flex align-items-center gap-2 mt-2">
+                                        <i class="bi bi-credit-card text-danger"></i>
                                         <div>
                                             <strong>eSewa</strong>
-                                            <small class="text-muted d-block">Nepal's payment gateway</small>
+                                            <small>Nepal's payment gateway</small>
                                         </div>
                                     </div>
                                 </label>
                             </div>
                             <div class="col-md-4">
-                                <label class="payment-option d-block <?= $selected_payment === 'khalti' ? 'selected' : '' ?>">
-                                    <input type="radio" name="payment_method" value="khalti" class="form-check-input me-1"
+                                <label class="payment-option <?= $selected_payment === 'khalti' ? 'selected' : '' ?>">
+                                    <input type="radio" name="payment_method" value="khalti" class="form-check-input"
                                            <?= $selected_payment === 'khalti' ? 'checked' : '' ?>>
-                                    <div class="d-flex align-items-center">
-                                        <i class="bi bi-wallet2 fs-3 text-primary me-2"></i>
+                                    <div class="d-flex align-items-center gap-2 mt-2">
+                                        <i class="bi bi-wallet2 text-primary"></i>
                                         <div>
                                             <strong>Khalti</strong>
-                                            <small class="text-muted d-block">Digital wallet</small>
+                                            <small>Digital wallet</small>
                                         </div>
                                     </div>
                                 </label>
                             </div>
                         </div>
 
-                        <!-- ======== Place Order Button ======== -->
                         <button type="submit" class="btn btn-accent btn-lg w-100">
                             <i class="bi bi-shield-check me-1"></i>
-                            Place Order - NPR <?= number_format($total, 2) ?>
+                            Place order — NPR <?= number_format($total, 2) ?>
                         </button>
                         <p class="text-muted text-center small mt-2 mb-0">
                             <i class="bi bi-lock me-1"></i>Secure checkout. Your payment details are protected.
@@ -224,27 +228,27 @@ $slots = mysqli_query($conn, "SELECT * FROM delivery_slots WHERE is_active = 1 O
             </div>
         </div>
 
-        <!-- ======== Order Summary Sidebar ======== -->
+        <!-- Order summary -->
         <div class="col-lg-5">
             <div class="summary-card">
-                <div class="card-header"><i class="bi bi-bag me-2"></i>Order Summary</div>
+                <div class="card-header"><i class="bi bi-bag me-2"></i>Order summary</div>
                 <div class="card-body">
                     <?php foreach ($cart_items as $item): ?>
-                        <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-3 gap-2">
                             <div class="d-flex align-items-center">
                                 <div class="cart-item-thumb me-3" style="width:56px;height:56px;">
                                     <?php if (!empty($item['image'])): ?>
                                         <img src="<?= htmlspecialchars($item['image']) ?>" alt="<?= htmlspecialchars($item['product_name']) ?>">
                                     <?php else: ?>
-                                        <div class="placeholder"><i class="bi bi-basket text-muted"></i></div>
+                                        <div class="placeholder"><i class="bi bi-basket"></i></div>
                                     <?php endif; ?>
                                 </div>
                                 <div>
-                                    <small class="fw-semibold d-block"><?= htmlspecialchars($item['product_name']) ?></small>
-                                    <small class="text-muted">x<?= $item['qty'] ?></small>
+                                    <small class="fw-semibold d-block text-dark"><?= htmlspecialchars($item['product_name']) ?></small>
+                                    <small class="text-muted">Qty <?= (int) $item['qty'] ?></small>
                                 </div>
                             </div>
-                            <span class="fw-bold">NPR <?= number_format($item['line_total'], 2) ?></span>
+                            <span class="fw-bold text-nowrap">NPR <?= number_format($item['line_total'], 2) ?></span>
                         </div>
                     <?php endforeach; ?>
                     <hr>
@@ -254,22 +258,19 @@ $slots = mysqli_query($conn, "SELECT * FROM delivery_slots WHERE is_active = 1 O
                     </div>
                     <div class="d-flex justify-content-between mb-1">
                         <span>Shipping</span>
-                        <span class="text-success">Free</span>
+                        <span class="text-success fw-semibold">Free</span>
                     </div>
                     <hr>
                     <div class="d-flex justify-content-between fw-bold fs-5">
                         <span>Total</span>
-                        <span class="text-success">NPR <?= number_format($total, 2) ?></span>
+                        <span>NPR <?= number_format($total, 2) ?></span>
                     </div>
                 </div>
             </div>
 
-            <!-- Security Note -->
-            <div class="card shadow-sm border-0 rounded-3 mt-3">
-                <div class="card-body small text-muted py-3">
-                    <i class="bi bi-shield-check text-success me-1"></i>
-                    Your order data is encrypted & safe. Payments via eSewa & Khalti are processed on their secure gateways.
-                </div>
+            <div class="checkout-note mt-3">
+                <i class="bi bi-shield-check"></i>
+                <span>Your order data is encrypted and safe. eSewa and Khalti payments are processed on their secure gateways.</span>
             </div>
         </div>
     </div>
@@ -280,7 +281,7 @@ $slots = mysqli_query($conn, "SELECT * FROM delivery_slots WHERE is_active = 1 O
 
 <!-- ======== Scripts ======== -->
 <script>
-// Hightlight selected payment option
+// Highlight the selected payment option
 document.querySelectorAll('.payment-option input').forEach(input => {
     input.addEventListener('change', function () {
         document.querySelectorAll('.payment-option').forEach(opt => opt.classList.remove('selected'));

@@ -70,13 +70,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <div class="row justify-content-center">
         <div class="col-md-6 col-lg-5">
             <div class="card shadow-sm border-0 rounded-3">
-                <div class="card-header text-center py-4 fw-bold" style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); color:#fff;">
-                    <i class="bi bi-shield-lock me-2"></i>Set a New Password
+                <div class="card-header text-center py-4 fw-bold">
+                    <i class="bi bi-shield-lock me-2 text-primary"></i>Set a new password
                 </div>
                 <div class="card-body p-4">
                     <?php if (!empty($errors)): ?>
                         <div class="alert alert-danger py-2 small">
-                            <?php foreach ($errors as $e) echo "<div>$e</div>"; ?>
+                            <?php foreach ($errors as $e): ?><div><?= htmlspecialchars($e) ?></div><?php endforeach; ?>
                         </div>
                     <?php endif; ?>
 
