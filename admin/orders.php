@@ -10,7 +10,8 @@
  */
 
 // --- Session bootstrap + shared layout header --------------------------------
-session_start();
+require_once __DIR__ . '/../backend/security.php';
+mf_session_start();
 $page_title = 'Orders';
 $current_page = 'orders';
 require_once 'includes/header.php';
@@ -19,7 +20,11 @@ require_once __DIR__ . '/../backend/payment_config.php';
 // --- Helper: restore sold quantities back into stock ---------------------------
 // Used when an order is cancelled/refunded so the inventory is updated.
 function restore_order_stock($conn, $order_id) {
-    $items = mysqli_query($conn, "SELECT product_id, quantity FROM order_items WHERE order_id = $order_id");
+    // Prepare the statement so the id is always bound, never interpolated.
+    $istmt = mysqli_prepare($conn, "SELECT product_id, quantity FROM order_items WHERE order_id = ?");
+    mysqli_stmt_bind_param($istmt, "i", $order_id);
+    mysqli_stmt_execute($istmt);
+    $items = mysqli_stmt_get_result($istmt);
     while ($it = mysqli_fetch_assoc($items)) {
         $sstmt = mysqli_prepare($conn, "UPDATE products SET stock = stock + ? WHERE id = ?");
         mysqli_stmt_bind_param($sstmt, "ii", $it['quantity'], $it['product_id']);
@@ -31,6 +36,8 @@ function restore_order_stock($conn, $order_id) {
 // POST ACTIONS: Khalti refund / cancel order / update status
 // ==============================================================================
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!mf_csrf_valid()) { mf_csrf_fail('orders.php', 'error'); }
+
     // --- Action 1: Process a Khalti wallet refund -----------------------------------
     if (($_POST['action'] ?? '') === 'refund_khalti' && isset($_POST['id'])) {
         $id = (int)$_POST['id'];
@@ -51,21 +58,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(['amount' => $refund_amount]));
             $resp = curl_exec($ch);
             $curl_err = curl_error($ch);
+            $http_code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
             curl_close($ch);
 
-            $resp_data = json_decode($resp, true);
+            $resp_data = json_decode((string)$resp, true);
             if (!empty($curl_err)) {
                 $_SESSION['error'] = "Refund request failed: " . $curl_err;
-            } elseif (!empty($resp_data['detail'])) {
-                // Restore stock and mark order refunded
+            } elseif ($http_code >= 200 && $http_code < 300) {
+                // Khalti returns a 2xx status when the refund is accepted. The
+                // "detail" field is also used for error responses, so the HTTP
+                // status code is the reliable success signal (the old
+                // !empty($resp_data['detail']) test was true for failures too).
                 restore_order_stock($conn, $id);
                 $stmt = mysqli_prepare($conn, "UPDATE orders SET status = 'cancelled', payment_status = 'refunded' WHERE id = ?");
                 mysqli_stmt_bind_param($stmt, "i", $id);
                 mysqli_stmt_execute($stmt);
                 $_SESSION['success'] = "Refund processed successfully for Order #$id.";
             } else {
-                $err_msg = $resp_data['detail'] ?? $resp_data['error'] ?? json_encode($resp_data);
-                $_SESSION['error'] = "Khalti refund failed: " . htmlspecialchars($err_msg);
+                $err_msg = $resp_data['detail'] ?? $resp_data['error'] ?? ('HTTP ' . $http_code);
+                $_SESSION['error'] = "Khalti refund failed: " . htmlspecialchars((string)$err_msg);
             }
         } else {
             $_SESSION['error'] = "This order is not eligible for a Khalti refund.";
@@ -77,13 +88,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // --- Action 2: Cancel an order (invalidate it) -----------------------------------
     if (($_POST['action'] ?? '') === 'delete' && isset($_POST['id'])) {
         $id = (int)$_POST['id'];
+
+        // Read the current state before changing it so cancelling is idempotent:
+        // stock must only be restored on the transition into "cancelled".
+        $stmt = mysqli_prepare($conn, "SELECT status, payment_status FROM orders WHERE id = ?");
+        mysqli_stmt_bind_param($stmt, "i", $id);
+        mysqli_stmt_execute($stmt);
+        $prev = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+
+        if (!$prev) {
+            $_SESSION['error'] = "Order not found.";
+            header("Location: orders.php");
+            exit();
+        }
+        if ($prev['status'] === 'cancelled') {
+            $_SESSION['success'] = "Order #$id is already cancelled. Stock was not restored again.";
+            header("Location: orders.php");
+            exit();
+        }
+
         $stmt = mysqli_prepare($conn, "UPDATE orders SET status = 'cancelled' WHERE id = ?");
         mysqli_stmt_bind_param($stmt, "i", $id);
         mysqli_stmt_execute($stmt);
 
-        $order_row = mysqli_fetch_assoc(mysqli_query($conn, "SELECT payment_status, payment_method FROM orders WHERE id = $id"));
-        // Restore stock for already-paid orders (COD or completed gateway payments)
-        if ($order_row && ($order_row['payment_status'] === 'completed' || $order_row['payment_status'] === 'refunded')) {
+        // Restore stock only once, and only for orders that had stock deducted
+        // (COD orders are marked completed up-front, gateway orders on callback).
+        if ($prev['payment_status'] === 'completed' || $prev['payment_status'] === 'refunded') {
             restore_order_stock($conn, $id);
         }
         $_SESSION['success'] = "Order cancelled.";
@@ -97,7 +127,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $status = $_POST['status'];
         $valid  = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'];
         if (in_array($status, $valid)) {
-            $prev = mysqli_fetch_assoc(mysqli_query($conn, "SELECT status, payment_status FROM orders WHERE id = $id"));
+            $stmt = mysqli_prepare($conn, "SELECT status, payment_status FROM orders WHERE id = ?");
+            mysqli_stmt_bind_param($stmt, "i", $id);
+            mysqli_stmt_execute($stmt);
+            $prev = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+
             $stmt = mysqli_prepare($conn, "UPDATE orders SET status = ? WHERE id = ?");
             mysqli_stmt_bind_param($stmt, "si", $status, $id);
             mysqli_stmt_execute($stmt);
@@ -258,6 +292,7 @@ unset($_SESSION['error']);
     <h3 class="section-title">Update Status</h3>
     <div class="form-box" style="max-width:420px; margin:0;">
         <form method="POST" action="orders.php">
+            <?= mf_csrf_field() ?>
             <input type="hidden" name="action" value="update_status">
             <input type="hidden" name="id" value="<?= $order_detail['id'] ?>">
             <div class="form-group">
@@ -277,6 +312,7 @@ unset($_SESSION['error']);
     <h3 class="section-title">Payment Refund</h3>
     <div class="form-box" style="max-width:420px; margin:0;">
         <form method="POST" action="orders.php">
+            <?= mf_csrf_field() ?>
             <input type="hidden" name="action" value="refund_khalti">
             <input type="hidden" name="id" value="<?= $order_detail['id'] ?>">
             <p class="small text-muted">Process a full refund of NPR <?= number_format($order_detail['total_amount'], 2) ?> to the customer's Khalti wallet. Order will be cancelled and stock restored.</p>

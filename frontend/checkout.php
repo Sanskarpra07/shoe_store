@@ -9,7 +9,8 @@
  */
 
 // ---------- Session bootstrap ----------
-session_start();
+require_once __DIR__ . '/../backend/security.php';
+mf_session_start();
 
 // ---------- Shared includes ----------
 require_once __DIR__ . '/../backend/db.php';
@@ -125,6 +126,7 @@ $slots = mysqli_query($conn, "SELECT * FROM delivery_slots WHERE is_active = 1 O
                 </div>
                 <div class="card-body">
                     <form method="POST" action="process_order.php" id="checkout_form">
+                        <?= mf_csrf_field() ?>
                         <div class="mb-3">
                             <label class="form-label fw-semibold">Full Name <span class="text-danger">*</span></label>
                             <input type="text" name="name" class="form-control" required

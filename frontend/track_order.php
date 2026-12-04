@@ -9,7 +9,8 @@
  */
 
 // ---------- Session bootstrap ----------
-session_start();
+require_once __DIR__ . '/../backend/security.php';
+mf_session_start();
 
 // ---------- Shared includes ----------
 require_once __DIR__ . '/../backend/db.php';
@@ -22,6 +23,8 @@ $searched    = false;
 
 // ---------- Handle order lookup POST ----------
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!mf_csrf_valid()) { mf_csrf_fail('track_order.php', ''); }
+
     $order_id = (int)($_POST['order_id'] ?? 0);
     $email    = trim($_POST['email'] ?? '');
 
@@ -71,6 +74,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <div class="card shadow-sm border-0 rounded-3 mx-auto" style="max-width: 500px;">
         <div class="card-body p-4">
             <form method="POST" action="track_order.php">
+                <?= mf_csrf_field() ?>
                 <div class="mb-3">
                     <label class="form-label fw-semibold small">Order Number <span class="text-danger">*</span></label>
                     <input type="number" name="order_id" class="form-control" required

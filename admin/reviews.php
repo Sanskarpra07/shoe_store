@@ -9,16 +9,21 @@
  */
 
 // --- Session bootstrap + shared layout header --------------------------------
-session_start();
+require_once __DIR__ . '/../backend/security.php';
+mf_session_start();
 $page_title = 'Reviews';
 $current_page = 'reviews';
 require_once 'includes/header.php';
 
 $success = $_SESSION['success'] ?? '';
 unset($_SESSION['success']);
+$error = $_SESSION['error'] ?? '';
+unset($_SESSION['error']);
 
 // --- Handle approve / reject / delete actions (POST) ----------------------------
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!mf_csrf_valid()) { mf_csrf_fail('reviews.php', 'error'); }
+
     $action = $_POST['action'] ?? '';
     $rid = (int)($_POST['review_id'] ?? 0);
 
@@ -67,6 +72,9 @@ $reviews = mysqli_query($conn,
     <?php if ($success): ?>
         <div class="msg-success"><?= htmlspecialchars($success) ?></div>
     <?php endif; ?>
+    <?php if ($error): ?>
+        <div class="msg-error"><?= htmlspecialchars($error) ?></div>
+    <?php endif; ?>
 
     <div class="table-responsive">
     <table class="table">
@@ -94,6 +102,7 @@ $reviews = mysqli_query($conn,
         <td class="center">
             <div style="display:flex; gap:4px; justify-content:center; flex-wrap:wrap;">
             <form method="POST" action="reviews.php">
+                <?= mf_csrf_field() ?>
                 <input type="hidden" name="review_id" value="<?= $r['id'] ?>">
                 <?php if ($r['status'] !== 'approved'): ?>
                     <button type="submit" name="action" value="approve" class="btn btn-green btn-small"><i class="bi bi-check-lg"></i> Approve</button>

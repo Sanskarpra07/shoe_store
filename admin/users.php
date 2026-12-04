@@ -9,7 +9,8 @@
  */
 
 // --- Session bootstrap + shared layout header --------------------------------
-session_start();
+require_once __DIR__ . '/../backend/security.php';
+mf_session_start();
 $page_title = 'Users';
 $current_page = 'users';
 require_once 'includes/header.php';
@@ -22,6 +23,8 @@ if ($_SESSION['role'] !== 'admin') {
 
 // --- Handle user deletion (POST) ----------------------------------------------
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_user'])) {
+    if (!mf_csrf_valid()) { mf_csrf_fail('users.php', 'error'); }
+
     $id = (int)($_POST['user_id'] ?? 0);
 
     // Find the currently logged-in user so they cannot delete themselves.
@@ -115,6 +118,7 @@ unset($_SESSION['success'], $_SESSION['error']);
                 <span class="small text-muted">Cannot delete own account</span>
             <?php else: ?>
                 <form method="POST" action="users.php" style="display:inline;">
+                    <?= mf_csrf_field() ?>
                     <input type="hidden" name="delete_user" value="1">
                     <input type="hidden" name="user_id" value="<?= $row['id'] ?>">
                     <button type="submit" class="btn btn-red btn-small" data-confirm="Delete user: <?= htmlspecialchars($row['username']) ?>?"><i class="bi bi-trash"></i> Delete</button>

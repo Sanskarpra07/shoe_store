@@ -11,13 +11,16 @@
  */
 
 // --- Session bootstrap + shared layout header --------------------------------
-session_start();
+require_once __DIR__ . '/../backend/security.php';
+mf_session_start();
 $page_title = 'Products';
 $current_page = 'products';
 require_once 'includes/header.php';
 
 // --- Handle product deletion (POST) ----------------------------------------------
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_product'])) {
+    if (!mf_csrf_valid()) { mf_csrf_fail('products.php', 'error'); }
+
     $id = (int)$_POST['delete_id'];
     $stmt = mysqli_prepare($conn, "DELETE FROM products WHERE id = ?");
     mysqli_stmt_bind_param($stmt, "i", $id);
@@ -59,6 +62,8 @@ if (!empty($search)) {
 // --- Flash success message -----------------------------------------------------------
 $success = $_SESSION['success'] ?? '';
 unset($_SESSION['success']);
+$error = $_SESSION['error'] ?? '';
+unset($_SESSION['error']);
 
 // Store row count before the while loop consumes the result.
 $total_rows = mysqli_num_rows($result);
@@ -97,6 +102,9 @@ $total_rows = mysqli_num_rows($result);
         <!-- Flash success message -->
         <?php if ($success): ?>
             <div class="msg-success"><?= htmlspecialchars($success) ?></div>
+        <?php endif; ?>
+        <?php if ($error): ?>
+            <div class="msg-error"><?= htmlspecialchars($error) ?></div>
         <?php endif; ?>
 
         <div class="table-responsive">
@@ -144,6 +152,7 @@ $total_rows = mysqli_num_rows($result);
         <td class="center">
             <a class="btn btn-small" href="add_product.php?id=<?= $row['id'] ?>"><i class="bi bi-pencil"></i> Edit</a>
             <form method="POST" action="products.php" style="display:inline;">
+                <?= mf_csrf_field() ?>
                 <input type="hidden" name="delete_product" value="1">
                 <input type="hidden" name="delete_id" value="<?= $row['id'] ?>">
                 <button type="submit" class="btn btn-red btn-small" data-confirm="Are you sure you want to delete this product?"><i class="bi bi-trash"></i> Delete</button>

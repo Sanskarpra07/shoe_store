@@ -23,17 +23,20 @@ $order = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
 if (!$order) { header("Location: index.php"); exit(); }
 
 // ---------- Auth check ----------
-// Logged-in customer can view own orders, or anyone with tracking email match
-$is_owner = false;
-if (isset($_SESSION['customer_id'])) {
-    $is_owner = ((int)$order['customer_id'] === (int)$_SESSION['customer_id']);
-}
+// Only the customer who owns the order may view its invoice. Checkout requires
+// login, so every legitimate invoice request comes from the owner (via
+// my_orders.php or order_success.php). Anyone else is redirected without
+// revealing whether the order exists.
+$is_owner = isset($_SESSION['customer_id'])
+    && (int)$order['customer_id'] === (int)$_SESSION['customer_id'];
 if (!$is_owner) {
-    // Allow access via track_order style (no auth required for invoice) but only for completed orders
-    if ($order['payment_status'] !== 'completed' && $order['status'] === 'cancelled') {
+    if (empty($_SESSION['customer_id'])) {
+        $_SESSION['redirect_after_login'] = 'invoice.php?order_id=' . $order_id;
+        header("Location: login.php");
+    } else {
         header("Location: index.php");
-        exit();
     }
+    exit();
 }
 
 // ---------- Fetch order items ----------

@@ -10,13 +10,18 @@
  */
 
 // --- Session bootstrap + shared layout header --------------------------------
-session_start();
+require_once __DIR__ . '/../backend/security.php';
+mf_session_start();
 $page_title = 'Add/Edit Product';
 $current_page = 'products';
 require_once 'includes/header.php';
 
 // --- Default empty product + validation store -----------------------------------
 $errors = [];
+if (!empty($_SESSION['error'])) {
+    $errors[] = $_SESSION['error'];
+    unset($_SESSION['error']);
+}
 $is_edit = false;
 $product = [
     'id'             => '',
@@ -50,6 +55,8 @@ if (isset($_GET['id']) && is_numeric($_GET['id'])) {
 
 // --- Handle form submission (create / update) -------------------------------------
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!mf_csrf_valid()) { mf_csrf_fail('add_product.php', 'error'); }
+
     $product_name   = trim($_POST['product_name'] ?? '');
     $description    = trim($_POST['description'] ?? '');
     $price          = $_POST['price'] ?? '';
@@ -212,6 +219,7 @@ $brands_result = mysqli_query($conn, "SELECT id, name FROM brands ORDER BY name 
 <!-- ======== PRODUCT FORM ======== -->
 <div class="form-box" style="max-width:700px;">
     <form method="POST" action="add_product.php" enctype="multipart/form-data">
+        <?= mf_csrf_field() ?>
         <input type="hidden" name="edit_id" value="<?= htmlspecialchars($product['id']) ?>">
 
         <!-- Image upload + current image preview -->

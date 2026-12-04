@@ -9,7 +9,8 @@
  */
 
 // ---------- Session bootstrap --------------------------------
-session_start();
+require_once __DIR__ . '/../backend/security.php';
+mf_session_start();
 require_once __DIR__ . '/../backend/db.php';
 require_once __DIR__ . '/../backend/auth_helper.php';
 
@@ -25,8 +26,14 @@ if (empty($email)) {
     exit();
 }
 
-$errors = [];
+$errors = $_SESSION['otp_error'] ?? '';
+unset($_SESSION['otp_error']);
 $success = '';
+
+// ---------- CSRF guard for resend / verify actions -----------
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !mf_csrf_valid()) {
+    mf_csrf_fail('verify_otp.php', 'otp_error');
+}
 
 // ---------- Handle OTP resend request ------------------------
 // Resend the OTP
@@ -140,6 +147,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['verify'])) {
 
                     <!-- ======== OTP VERIFICATION FORM ======== -->
                     <form method="POST" action="verify_otp.php">
+                        <?= mf_csrf_field() ?>
                         <div class="mb-3">
                             <label class="form-label fw-semibold small">Enter OTP Code <span class="text-danger">*</span></label>
                             <input type="text" name="otp" class="form-control text-center fs-4" maxlength="6" required
@@ -153,6 +161,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['verify'])) {
                     <div class="text-center mt-3 small">
                         Didn't receive the code?
                         <form method="POST" action="verify_otp.php" style="display:inline;">
+                            <?= mf_csrf_field() ?>
                             <button type="submit" name="resend" class="btn btn-link btn-sm p-0 align-baseline">Resend OTP</button>
                         </form>
                         <br><a href="<?= $mode === 'reset' ? 'forgot_password.php' : 'register.php' ?>" class="text-muted mt-1 d-inline-block">

@@ -9,14 +9,18 @@
  */
 
 // ---------- Session bootstrap --------------------------------
-session_start();
+require_once __DIR__ . '/../backend/security.php';
+mf_session_start();
 require_once __DIR__ . '/../backend/db.php';
 require_once __DIR__ . '/../backend/auth_helper.php';
 
-$errors = '';
+$errors = $_SESSION['forgot_error'] ?? '';
+unset($_SESSION['forgot_error']);
 
 // ---------- Handle email submit & send OTP -------------------
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!mf_csrf_valid()) { mf_csrf_fail('forgot_password.php', 'forgot_error'); }
+
     $email = trim($_POST['email'] ?? '');
 
     if (empty($email) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -89,6 +93,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                     <!-- ======== FORGOT PASSWORD FORM ======== -->
                     <form method="POST" action="forgot_password.php">
+                        <?= mf_csrf_field() ?>
                         <div class="mb-3">
                             <label class="form-label fw-semibold small">Email Address <span class="text-danger">*</span></label>
                             <input type="email" name="email" class="form-control" required placeholder="you@example.com">

@@ -11,7 +11,8 @@
  */
 
 // --- Session bootstrap + shared layout header --------------------------------
-session_start();
+require_once __DIR__ . '/../backend/security.php';
+mf_session_start();
 $page_title = 'Dashboard';
 $current_page = 'dashboard';
 require_once 'includes/header.php';

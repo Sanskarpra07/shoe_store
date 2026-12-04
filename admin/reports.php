@@ -10,18 +10,45 @@
  */
 
 // --- Session bootstrap + shared database connection -------------------------
-session_start();
+require_once __DIR__ . '/../backend/security.php';
+mf_session_start();
 $page_title = 'Sales Reports';
 $current_page = 'reports';
 require_once __DIR__ . '/../backend/db.php';
+
+// --- Admin auth guard -------------------------------------------------------
+// The shared header repeats this check for the HTML page, but the CSV export
+// below calls exit() BEFORE the header is included. Guarding here means the
+// export can never be reached unauthenticated (previously it was).
+if (!isset($_SESSION['username']) || !isset($_SESSION['role'])
+    || !in_array($_SESSION['role'], ['admin', 'staff'], true)) {
+    header("Location: login.php");
+    exit();
+}
+if (!empty($_SESSION['must_change_password'])) {
+    header("Location: change_password.php");
+    exit();
+}
 
 // --- Date range filter ------------------------------------------------------
 // Defaults to the current month; converts dates into full timestamps so the
 // BETWEEN comparison also covers the end of the "to" day.
 $from = $_GET['from'] ?? date('Y-m-01');
 $to   = $_GET['to']   ?? date('Y-m-d');
-$from_s = date('Y-m-d 00:00:00', strtotime($from));
-$to_s   = date('Y-m-d 23:59:59', strtotime($to));
+$from = is_string($from) ? $from : date('Y-m-01');
+$to   = is_string($to)   ? $to   : date('Y-m-d');
+
+$from_ts = strtotime($from);
+$to_ts   = strtotime($to);
+if ($from_ts === false) { $from_ts = strtotime(date('Y-m-01')); }
+if ($to_ts === false)   { $to_ts   = strtotime(date('Y-m-d')); }
+
+// Normalize to strict Y-m-d. This keeps the values safe inside HTML attributes
+// and the CSV filename (no reflected XSS / response-header injection).
+$from   = date('Y-m-d', $from_ts);
+$to     = date('Y-m-d', $to_ts);
+$from_s = date('Y-m-d 00:00:00', $from_ts);
+$to_s   = date('Y-m-d 23:59:59', $to_ts);
 
 $export = $_GET['export'] ?? '';
 
@@ -114,11 +141,11 @@ if ($export === 'csv') {
 <div class="card" style="padding:16px 20px;">
     <form method="GET" action="reports.php" class="report-filter">
         <label>From:</label>
-        <input type="date" name="from" value="<?= $from ?>">
+        <input type="date" name="from" value="<?= htmlspecialchars($from) ?>">
         <label>To:</label>
-        <input type="date" name="to" value="<?= $to ?>">
+        <input type="date" name="to" value="<?= htmlspecialchars($to) ?>">
         <button type="submit" class="btn btn-small"><i class="bi bi-funnel"></i> Filter</button>
-        <a class="btn btn-green btn-small" href="reports.php?from=<?= $from ?>&to=<?= $to ?>&export=csv"><i class="bi bi-download"></i> Download CSV</a>
+        <a class="btn btn-green btn-small" href="reports.php?from=<?= urlencode($from) ?>&amp;to=<?= urlencode($to) ?>&amp;export=csv"><i class="bi bi-download"></i> Download CSV</a>
     </form>
 </div>
 

@@ -9,7 +9,8 @@
  * --------------------------------------------------------------------------
  */
 // ---------- Session bootstrap ----------
-session_start();
+require_once __DIR__ . '/../backend/security.php';
+mf_session_start();
 
 // ---------- Shared requires ----------
 require_once __DIR__ . '/../backend/db.php';
@@ -55,16 +56,22 @@ $order = mysqli_fetch_assoc(mysqli_query($conn, "SELECT * FROM orders WHERE id =
 if (!$order) {
     die("Order not found.");
 }
+// Only an eSewa order may be completed by the eSewa callback.
+if ($order['payment_method'] !== 'esewa') {
+    die("Payment method mismatch.");
+}
 
 // ---------- Step 3: cross-check paid amount ----------
 $paid = (float)($response['total_amount'] ?? 0);
 if (abs($paid - (float)$order['total_amount']) > 0.01) {
     mysqli_query($conn, "UPDATE orders SET payment_status = 'failed' WHERE id = $order_id");
+    unset($_SESSION['order_id_on_payment']);
     die("Payment amount mismatch detected. Please contact support.");
 }
 
 // ---------- Idempotency guard ----------
 if ($order['payment_status'] === 'completed') {
+    unset($_SESSION['order_id_on_payment']);
     $_SESSION['cart'] = [];
     $_SESSION['order_success'] = "Payment already confirmed for Order #$order_id. Total: NPR " . number_format($order['total_amount'], 2);
     header("Location: order_success.php");
@@ -85,6 +92,7 @@ curl_close($ch);
 $ref_id = $status['ref_id'] ?? '';
 if (($status['status'] ?? '') !== 'COMPLETE' || $ref_id === '') {
     mysqli_query($conn, "UPDATE orders SET payment_status = 'failed' WHERE id = $order_id");
+    unset($_SESSION['order_id_on_payment']);
     $_SESSION['checkout_errors'] = ["eSewa payment could not be confirmed. Please try again or choose a different payment method."];
     header("Location: cart.php");
     exit();
@@ -111,6 +119,7 @@ try {
 }
 
 // ---------- Redirect to order success ----------
+unset($_SESSION['order_id_on_payment']);
 $_SESSION['cart'] = [];
 $_SESSION['order_success'] = "Payment successful via eSewa! Order #$order_id confirmed. Total: NPR " . number_format($order['total_amount'], 2);
 header("Location: order_success.php");

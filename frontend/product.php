@@ -9,7 +9,8 @@
  */
 
 // ---------- Session bootstrap ----------
-session_start();
+require_once __DIR__ . '/../backend/security.php';
+mf_session_start();
 
 // ---------- Shared includes ----------
 require_once __DIR__ . '/../backend/db.php';
@@ -85,7 +86,9 @@ $approved_reviews = mysqli_query($conn,
 $review_msg = '';
 $review_err = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_review'])) {
-    if (!is_customer_logged_in()) {
+    if (!mf_csrf_valid()) {
+        $review_err = "Your session expired. Please refresh the page and try again.";
+    } elseif (!is_customer_logged_in()) {
         $review_err = "Please <a href='login.php'>login</a> to submit a review.";
     } else {
         $rating = (int)($_POST['rating'] ?? 0);
@@ -222,6 +225,7 @@ if (isset($_SESSION['cart']) && is_array($_SESSION['cart'])) {
             <!-- Add to Cart Form -->
             <?php if ($row['stock'] > 0): ?>
             <form method="POST" action="add_to_cart.php" class="d-flex gap-3 align-items-center mt-4">
+                <?= mf_csrf_field() ?>
                 <input type="hidden" name="product_id" value="<?= $row['id'] ?>">
                 <div class="input-group" style="width: 130px;">
                     <span class="input-group-text">Qty</span>
@@ -240,6 +244,7 @@ if (isset($_SESSION['cart']) && is_array($_SESSION['cart'])) {
                 $in_wishlist = mysqli_num_rows($wchk) > 0;
             ?>
                 <form method="POST" action="add_to_wishlist.php" class="d-inline ms-2">
+                    <?= mf_csrf_field() ?>
                     <input type="hidden" name="product_id" value="<?= $row['id'] ?>">
                     <button type="submit" class="btn <?= $in_wishlist ? 'btn-danger' : 'btn-outline-danger' ?> btn-lg" title="<?= $in_wishlist ? 'Remove from Wishlist' : 'Add to Wishlist' ?>">
                         <i class="bi bi-heart<?= $in_wishlist ? '-fill' : '' ?>"></i>
@@ -344,6 +349,7 @@ if (isset($_SESSION['cart']) && is_array($_SESSION['cart'])) {
                             <p class="text-success mb-0"><i class="bi bi-check-circle me-1"></i>You have already reviewed this product.</p>
                         <?php else: ?>
                             <form method="POST">
+                                <?= mf_csrf_field() ?>
                                 <div class="mb-3">
                                     <label class="fw-semibold d-block mb-2">Your Rating</label>
                                     <div class="star-input">

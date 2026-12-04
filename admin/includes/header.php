@@ -15,6 +15,9 @@
  * --------------------------------------------------------------------------
  */
 
+// --- Shared security helpers (CSRF, hardened session) ---------------------
+require_once __DIR__ . '/../../backend/security.php';
+
 // --- Session + role guard ------------------------------------------------
 // Only logged-in admin / staff users may view admin pages.
 if (!isset($_SESSION['username']) || !isset($_SESSION['role']) || !in_array($_SESSION['role'], ['admin', 'staff'])) {

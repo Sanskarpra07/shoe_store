@@ -9,7 +9,8 @@
  */
 
 // ---------- Session bootstrap --------------------------------
-session_start();
+require_once __DIR__ . '/../backend/security.php';
+mf_session_start();
 require_once __DIR__ . '/../backend/db.php';
 require_once __DIR__ . '/../backend/auth_helper.php';
 
@@ -36,6 +37,15 @@ if (!$customer) {
 
 $errors = [];
 $success = "";
+if (!empty($_SESSION['account_error'])) {
+    $errors[] = $_SESSION['account_error'];
+    unset($_SESSION['account_error']);
+}
+
+// ---------- CSRF guard for account mutations -----------------
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !mf_csrf_valid()) {
+    mf_csrf_fail('my_account.php', 'account_error');
+}
 
 // ---------- Handle profile update ----------------------------
 // Update profile
@@ -216,6 +226,7 @@ $order_count = mysqli_fetch_assoc(mysqli_query($conn,
                 </div>
                 <div class="card-body">
                     <form method="POST" action="my_account.php">
+                        <?= mf_csrf_field() ?>
                         <input type="hidden" name="action" value="profile">
                         <div class="row g-3 mb-3">
                             <div class="col-md-6">
@@ -250,6 +261,7 @@ $order_count = mysqli_fetch_assoc(mysqli_query($conn,
                 </div>
                 <div class="card-body">
                     <form method="POST" action="my_account.php">
+                        <?= mf_csrf_field() ?>
                         <input type="hidden" name="action" value="password">
                         <div class="row g-3 mb-3">
                             <div class="col-md-4">

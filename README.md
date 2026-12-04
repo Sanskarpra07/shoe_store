@@ -130,7 +130,7 @@ inventory and orders.
 - **Products** — add / edit / delete products with image upload and automatic **stock log** entries.
 - **Categories & Brands** — add / edit / delete (a brand can be deleted only when unused). Each entry supports a **Font Awesome icon** picked from fontawesome.com — the icon code is pasted into a text field with a live preview and is displayed next to the name in the admin tables and on the storefront homepage.
 - **Delivery Slots** — add / edit / activate / deactivate / delete slots.
-- **Orders** — search orders, view full detail (items, payment, delivery slot) and update status.
+- **Orders** — search orders, view full detail (items, payment, delivery slot), update status, cancel an order (restoring stock once for paid orders) and process full **Khalti refunds**.
 - **Reports** — date-range sales reports (orders, revenue, payment methods, top products) with **CSV export**.
 - **Reviews** — approve / reject / delete customer reviews.
 - **Stock Log** — add or remove stock and keep a history of every adjustment.
@@ -144,6 +144,98 @@ inventory and orders.
 - Payment secrets are read from **environment variables / a git-ignored `.env`**, never from source files.
 - Seeded staff accounts are forced to **change their password on first login**.
 - The demo OTP display is **limited to localhost** (override with `DEMO_MODE`).
+- State-changing forms use **per-session CSRF tokens**, and session cookies are
+  **HttpOnly / SameSite=Lax / Secure on HTTPS** (see 4.11).
+
+### 4.11 Recent Fixes — Orders, Payments & Security
+These fixes were applied to the order-management flow (`admin/orders.php`), the
+payment callbacks (`frontend/khalti_callback.php`, `frontend/esewa_failure.php`,
+`frontend/esewa_success.php`), invoices, reports and the database schema
+(`database/setup.sql`):
+
+- **Khalti refund success is detected from the HTTP status code.** The previous
+  check treated the presence of the `detail` field as success, but Khalti also
+  returns `detail` in error responses, so a failed refund could be reported as
+  successful. A `2xx` response now means the refund was accepted; anything else
+  is shown as an error with the gateway's message.
+- **`refunded` is now a valid payment status.** The `orders.payment_status`
+  ENUM now includes `'refunded'`. Previously the refund UPDATE used a value the
+  ENUM did not allow, so under MySQL strict mode the refund was not persisted
+  (the UI said it succeeded while the order stayed `completed`).
+- **Cancelling an order is now idempotent.** Cancelling an already-cancelled
+  order no longer restores its stock a second time. Stock is restored at most
+  once, and only for orders that actually had stock deducted (paid orders).
+- **Stock restore uses a prepared statement**, so the order id is bound rather
+  than interpolated into SQL.
+- **Khalti callbacks are now bound to their order.** The callback's `order_id`
+  is a user-controlled GET parameter, so a valid `pidx` from one order could
+  otherwise complete a different order with the same total. The Lookup API's
+  `purchase_order_id` must now equal `order_<id>` before an order is marked paid
+  or its stock is reduced.
+- **Unverified Khalti callbacks can no longer change order state.** Statuses are
+  only updated from a lookup that is bound to the order, or (for cancel/expire)
+  from the order this browser actually started paying for. A missing/invalid
+  `pidx` now shows an error instead of marking the order failed.
+- **The eSewa failure page no longer allows arbitrary order tampering.**
+  `esewa_failure.php?oid=<id>` only marks an order failed when it belongs to the
+  logged-in customer or is the in-progress payment for this session, the order
+  is a `pending` eSewa order, and it is not already completed/refunded.
+- **Payment callbacks clear the in-progress order marker** (`order_id_on_payment`)
+  once the attempt finishes, and the eSewa success handler also verifies the
+  order's payment method is `esewa`.
+- **Invoices are owner-only.** `frontend/invoice.php` previously only redirected
+  when an order was both unpaid *and* cancelled, so any visitor could read any
+  non-cancelled order (name, email, phone, address, items) by changing
+  `?order_id=`. It now requires the logged-in customer to own the order; guests
+  are sent to login, other customers are sent to the home page.
+- **The reports CSV export now requires admin login.** The export branch ran (and
+  called `exit()`) before `admin/includes/header.php`, which held the auth guard,
+  so `admin/reports.php?export=csv` was publicly reachable. An explicit
+  admin/staff + first-login guard now runs before any report data is read.
+- **Report date filters are validated and escaped.** `from`/`to` are normalized
+  to strict `Y-m-d` dates before being used in SQL, HTML attributes, and the CSV
+  filename, closing a reflected XSS and response-header injection path.
+- **Every state-changing form is CSRF-protected.** A shared helper
+  (`backend/security.php`) issues a per-session token (`mf_csrf_field()`) and
+  verifies it with a timing-safe comparison (`mf_csrf_valid()` /
+  `mf_csrf_fail()`). Coverage now includes admin order updates/refunds/cancels,
+  product/category/brand/review/user/delivery-slot/stock actions, admin and
+  customer login + registration, password changes/resets, OTP resend/verify,
+  checkout/order placement, cart updates, wishlist changes, and customer
+  reviews. A failed token aborts the request before any database write.
+- **Cart mutations are POST-only.** Removing an item and clearing the cart used
+  to be `GET` links (`cart.php?remove=`, `cart.php?clear=`), so they could be
+  triggered by a link or prefetch. They are now submit buttons inside the cart
+  update form, carrying the CSRF token.
+- **Session cookies are hardened.** All pages now bootstrap through
+  `mf_session_start()` instead of bare `session_start()`. Cookies are
+  `HttpOnly`, `SameSite=Lax`, `Secure` automatically on HTTPS, and the session
+  uses strict mode and cookies only (no session id in the URL).
+- **Confirmation dialogs preserve the clicked button.** `assets/js/notify.js`
+  now re-submits with the original submitter (`requestSubmit`), so actions such
+  as “Remove”, “Clear Cart”, “Delete” and “Refund” still send their
+  `name`/`value` after the SweetAlert confirmation. Previously `form.submit()`
+  silently dropped them.
+
+**Security test cases**
+
+1. Submit a protected form with the token removed or altered: the request is
+   rejected and no row is changed.
+2. Remove a cart item, clear the cart, and delete an admin record through the
+   confirm dialog: the intended action runs (not a plain update).
+3. Log in as admin and as a customer: both succeed with the token and fail
+   cleanly without it.
+4. Inspect the session cookie: it has `HttpOnly` and `SameSite=Lax`; `Secure`
+   appears when the site is served over HTTPS.
+
+**Upgrading an existing database:** fresh installs already have the new ENUM.
+If your database was created before this change, run the migration once:
+
+```bash
+mysql -u root shoe_store_db < database/migrate_orders_refunded_status.sql
+```
+
+or import `database/migrate_orders_refunded_status.sql` through phpMyAdmin.
 
 ---
 
@@ -333,7 +425,7 @@ shoe_store/
 │   ├── css/           # frontend.css, admin.css, style.css
 │   ├── js/            # notify.js
 │   └── img/           # Product / slider images
-├── database/          # SQL schema and seed data (setup.sql)
+├── database/          # SQL schema + seed data (setup.sql) and upgrade migrations
 ├── docs/              # Project documentation (proposal, SRS, system design)
 ├── index.php          # Root entry point rendering the storefront homepage
 └── .htaccess          # Security headers + storefront URL rewriting
@@ -352,6 +444,15 @@ shoe_store/
 | eSewa / Khalti handover             | Order pending until callback, then completed         | Pass   |
 | Admin: approve review               | Shows on product page                                | Pass   |
 | Admin: stock adjustment             | Stock updated and logged                            | Pass   |
+| Admin: cancel paid order            | Status cancelled, stock restored once               | Pass   |
+| Admin: cancel order twice           | Second cancel does not restore stock again          | Pass   |
+| Admin: Khalti refund                | Refund accepted → status cancelled + `refunded`      | Pass   |
+| Admin: failed Khalti refund         | Error shown, order left unchanged                   | Pass   |
+| Khalti callback with mismatched pidx| Order not completed, no stock change                | Pass   |
+| eSewa failure with foreign order id | Order untouched (ownership/attempt check)           | Pass   |
+| Invoice of another customer         | Redirected, no order details shown                  | Pass   |
+| Reports CSV without admin login     | Redirected to admin login                           | Pass   |
+| Reports with crafted from/to        | Dates normalized, no script executed                | Pass   |
 | Set Font Awesome icon on category/brand | Icon shows in admin table and on homepage       | Pass   |
 | Flash messages auto-dismiss         | Success/error/alert fades out after 4 seconds      | Pass   |
 | Reports + CSV export                | Filtered tables exported                            | Pass   |

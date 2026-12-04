@@ -58,6 +58,24 @@
             }
         });
 
+        /* Submit a form while preserving the clicked submitter's name/value
+           (form.submit() would silently drop button actions such as
+           name="remove_item" / name="action"). */
+        function submitWithButton(form, submitter) {
+            if (submitter && submitter.form === form && typeof form.requestSubmit === 'function') {
+                form.requestSubmit(submitter);
+                return;
+            }
+            if (submitter && submitter.name) {
+                var hidden = document.createElement('input');
+                hidden.type = 'hidden';
+                hidden.name = submitter.name;
+                hidden.value = submitter.value || '';
+                form.appendChild(hidden);
+            }
+            form.submit();
+        }
+
         /* Replace native confirm() with a SweetAlert2 confirmation modal */
         document.addEventListener('submit', function (e) {
             var form = e.target;
@@ -78,7 +96,7 @@
             }).then(function (result) {
                 if (result.isConfirmed) {
                     form.removeAttribute('data-confirm');
-                    form.submit();
+                    submitWithButton(form, e.submitter);
                 }
             });
         });
@@ -103,8 +121,7 @@
                     cancelButtonText: 'Cancel'
                 }).then(function (result) {
                     if (result.isConfirmed) {
-                        el.removeAttribute('data-confirm');
-                        form.submit();
+                        submitWithButton(form, el);
                     }
                 });
                 return;

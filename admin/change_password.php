@@ -9,7 +9,8 @@
  * --------------------------------------------------------------------------
  */
 
-session_start();
+require_once __DIR__ . '/../backend/security.php';
+mf_session_start();
 require_once __DIR__ . '/../backend/db.php';
 
 // --- Guard: only logged-in admin / staff users may use this page -----------
@@ -18,11 +19,14 @@ if (!isset($_SESSION['username']) || !isset($_SESSION['role']) || !in_array($_SE
     exit();
 }
 
-$error   = '';
+$error   = $_SESSION['error'] ?? '';
+unset($_SESSION['error']);
 $success = '';
 
 // --- Handle the form submission --------------------------------------------
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!mf_csrf_valid()) { mf_csrf_fail('change_password.php', 'error'); }
+
     $current = $_POST['current_password'] ?? '';
     $new     = $_POST['new_password'] ?? '';
     $confirm = $_POST['confirm_password'] ?? '';
@@ -96,6 +100,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <?php endif; ?>
 
         <form method="POST" action="change_password.php">
+            <?= mf_csrf_field() ?>
             <div class="form-group">
                 <label>Current (temporary) password *</label>
                 <input type="password" name="current_password" class="pw-field" required autofocus placeholder="Temporary password">

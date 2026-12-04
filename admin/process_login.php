@@ -10,8 +10,16 @@
  */
 
 // --- Session bootstrap + shared database connection -------------------------
-session_start();
+require_once __DIR__ . '/../backend/security.php';
+mf_session_start();
 require_once __DIR__ . '/../backend/db.php';
+
+// --- Verify CSRF token (login form is also protected) ------------------------
+if (!mf_csrf_valid()) {
+    $_SESSION['error_message'] = 'Your session expired. Please try logging in again.';
+    header("Location: login.php");
+    exit();
+}
 
 // --- Read submitted credentials ----------------------------------------------
 $username = trim($_POST['username'] ?? '');

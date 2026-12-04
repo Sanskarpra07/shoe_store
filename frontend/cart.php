@@ -9,20 +9,26 @@
  */
 
 // --- Session bootstrap + shared requires ------------------------------------
-session_start();
+require_once __DIR__ . '/../backend/security.php';
+mf_session_start();
 require_once __DIR__ . '/../backend/db.php';
 require_once __DIR__ . '/../backend/auth_helper.php';
 
-// --- Handle item removal -------------------------------------------------------
-if (isset($_GET['remove'])) {
-    $remove_id = (int) $_GET['remove'];
+// --- CSRF guard for every cart mutation ---------------------------------------
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !mf_csrf_valid()) {
+    mf_csrf_fail('cart.php', 'cart_error');
+}
+
+// --- Handle item removal (POST) -------------------------------------------------
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['remove_item'])) {
+    $remove_id = (int) $_POST['remove_item'];
     unset($_SESSION['cart'][$remove_id]);
     header("Location: cart.php");
     exit();
 }
 
-// --- Handle clearing the whole cart -------------------------------------------
-if (isset($_GET['clear'])) {
+// --- Handle clearing the whole cart (POST) --------------------------------------
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['clear_cart'])) {
     $_SESSION['cart'] = [];
     header("Location: cart.php");
     exit();
@@ -130,6 +136,7 @@ $cart_count = array_sum($cart);
     <?php else: ?>
         <!-- Cart items update form -->
         <form method="POST" action="cart.php">
+            <?= mf_csrf_field() ?>
             <input type="hidden" name="update_cart" value="1">
             <div class="table-responsive">
                 <table class="table align-middle cart-table">
@@ -172,10 +179,11 @@ $cart_count = array_sum($cart);
                             </td>
                             <td class="fw-bold">NPR <?= number_format($item['line_total'], 2) ?></td>
                             <td class="text-center">
-                                <a href="cart.php?remove=<?= $item['id'] ?>" class="btn btn-sm btn-outline-danger"
-                                   data-confirm="Remove this item?">
+                                <button type="submit" name="remove_item" value="<?= $item['id'] ?>"
+                                        class="btn btn-sm btn-outline-danger" data-confirm="Remove this item?"
+                                        formnovalidate>
                                     <i class="bi bi-trash"></i>
-                                </a>
+                                </button>
                             </td>
                         </tr>
                     <?php endforeach; ?>
@@ -188,7 +196,7 @@ $cart_count = array_sum($cart);
                     <i class="bi bi-arrow-left me-1"></i>Continue Shopping
                 </a>
                 <div class="d-flex gap-2">
-                    <a href="cart.php?clear=1" class="btn btn-outline-danger" data-confirm="Clear cart?">Clear Cart</a>
+                    <button type="submit" name="clear_cart" value="1" class="btn btn-outline-danger" data-confirm="Clear cart?" formnovalidate>Clear Cart</button>
                     <button type="submit" class="btn btn-dark">Update Cart</button>
                 </div>
             </div>

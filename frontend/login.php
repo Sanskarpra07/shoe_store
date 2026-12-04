@@ -9,7 +9,8 @@
  */
 
 // ---------- Session bootstrap --------------------------------
-session_start();
+require_once __DIR__ . '/../backend/security.php';
+mf_session_start();
 require_once __DIR__ . '/../backend/db.php';
 require_once __DIR__ . '/../backend/auth_helper.php';
 
@@ -75,6 +76,7 @@ unset($_SESSION['login_success']);
 
                     <!-- ======== LOGIN FORM ======== -->
                     <form method="POST" action="process_customer_login.php">
+                        <?= mf_csrf_field() ?>
                         <div class="mb-3">
                             <label class="form-label fw-semibold small">Email Address <span class="text-danger">*</span></label>
                             <input type="email" name="email" class="form-control" required autofocus

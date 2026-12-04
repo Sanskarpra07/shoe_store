@@ -11,7 +11,8 @@
  */
 
 // --- Session bootstrap + shared database connection -------------------------
-session_start();
+require_once __DIR__ . '/../backend/security.php';
+mf_session_start();
 require_once __DIR__ . '/../backend/db.php';
 
 // --- Flash messages ----------------------------------------------------------
@@ -55,6 +56,7 @@ unset($_SESSION['error_message'], $_SESSION['success_message']);
 
         <!-- Login form -->
         <form method="POST" action="process_login.php">
+            <?= mf_csrf_field() ?>
             <div class="form-group">
                 <label>Username *</label>
                 <input type="text" name="username" required autofocus placeholder="Enter your username">

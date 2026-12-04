@@ -9,7 +9,8 @@
  */
 
 // ---------- Session bootstrap --------------------------------
-session_start();
+require_once __DIR__ . '/../backend/security.php';
+mf_session_start();
 require_once __DIR__ . '/../backend/db.php';
 require_once __DIR__ . '/../backend/auth_helper.php';
 
@@ -25,6 +26,8 @@ $errors = [];
 
 // ---------- Handle new password submit -----------------------
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!mf_csrf_valid()) { mf_csrf_fail('reset_password.php', ''); }
+
     $password = $_POST['password'] ?? '';
     $confirm  = $_POST['confirm_password'] ?? '';
 
@@ -83,6 +86,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                     <!-- ======== RESET PASSWORD FORM ======== -->
                     <form method="POST" action="reset_password.php">
+                        <?= mf_csrf_field() ?>
                         <div class="mb-3">
                             <label class="form-label fw-semibold small">New Password <span class="text-danger">*</span></label>
                             <input type="password" name="password" class="form-control" required minlength="6">

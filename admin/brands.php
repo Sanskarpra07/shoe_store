@@ -10,7 +10,8 @@
  */
 
 // --- Session bootstrap + shared layout header --------------------------------
-session_start();
+require_once __DIR__ . '/../backend/security.php';
+mf_session_start();
 $page_title = 'Brands';
 $current_page = 'brands';
 require_once 'includes/header.php';
@@ -18,6 +19,11 @@ require_once 'includes/header.php';
 $errors = [];
 $is_edit = false;
 $brand = ['id' => '', 'name' => '', 'description' => '', 'icon' => ''];
+
+// --- CSRF guard for every POST action on this page --------------------------------
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !mf_csrf_valid()) {
+    mf_csrf_fail('brands.php', 'error');
+}
 
 // --- Handle brand deletion (POST) ------------------------------------------------
 if (isset($_POST['action']) && $_POST['action'] === 'delete' && isset($_POST['id'])) {
@@ -132,6 +138,7 @@ unset($_SESSION['success'], $_SESSION['error']);
     <div class="form-box" id="brand-form">
         <h3><?= $is_edit ? 'Edit Brand' : 'Add New Brand' ?></h3>
         <form method="POST" action="brands.php">
+            <?= mf_csrf_field() ?>
             <input type="hidden" name="brand_id" value="<?= (int)$brand['id'] ?>">
             <div class="form-group">
                 <label>Brand Name *</label>
@@ -196,6 +203,7 @@ unset($_SESSION['success'], $_SESSION['error']);
                     <div style="display:flex; gap:6px; justify-content:center;">
                         <a class="btn btn-small" href="brands.php?action=edit&id=<?= $row['id'] ?>"><i class="bi bi-pencil"></i> Edit</a>
                         <form method="POST" action="brands.php">
+                            <?= mf_csrf_field() ?>
                             <input type="hidden" name="action" value="delete">
                             <input type="hidden" name="id" value="<?= $row['id'] ?>">
                             <button type="submit" class="btn btn-red btn-small" data-confirm="Delete this brand?"><i class="bi bi-trash"></i> Delete</button>

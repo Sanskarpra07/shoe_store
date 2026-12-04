@@ -15,9 +15,11 @@
  */
 
 // --- Session bootstrap -----------------------------------------------------
-// Make sure a session is available for cart / login state.
+// Make sure a session is available for cart / login state. Uses the shared
+// hardened bootstrap (HttpOnly / Secure / SameSite cookie, strict mode).
+require_once __DIR__ . '/security.php';
 if (session_status() === PHP_SESSION_NONE) {
-    session_start();
+    mf_session_start();
 }
 
 // --- Demo mode helper ------------------------------------------------------

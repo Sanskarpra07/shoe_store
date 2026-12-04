@@ -98,7 +98,8 @@ CREATE TABLE IF NOT EXISTS orders (
     customer_address TEXT NOT NULL,
     total_amount DECIMAL(10,2) NOT NULL,
     payment_method ENUM('cod','esewa','khalti') DEFAULT 'cod',
-    payment_status ENUM('pending','completed','failed') DEFAULT 'pending',
+    -- 'refunded' is set by admin/orders.php after a successful Khalti refund.
+    payment_status ENUM('pending','completed','failed','refunded') DEFAULT 'pending',
     transaction_id VARCHAR(100) DEFAULT NULL,
     status ENUM('pending','processing','shipped','delivered','cancelled') DEFAULT 'pending',
     delivery_slot VARCHAR(100) DEFAULT NULL,

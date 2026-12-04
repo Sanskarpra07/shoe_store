@@ -9,7 +9,8 @@
  */
 
 // --- Session bootstrap + shared layout header --------------------------------
-session_start();
+require_once __DIR__ . '/../backend/security.php';
+mf_session_start();
 $page_title = 'Add User';
 $current_page = 'users';
 require_once 'includes/header.php';
@@ -21,10 +22,16 @@ if ($_SESSION['role'] !== 'admin') {
 }
 
 $errors = [];
+if (!empty($_SESSION['error'])) {
+    $errors[] = $_SESSION['error'];
+    unset($_SESSION['error']);
+}
 $success = "";
 
 // --- Handle user creation (POST) ----------------------------------------------
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!mf_csrf_valid()) { mf_csrf_fail('register.php', 'error'); }
+
     $username = trim($_POST['username'] ?? '');
     $password = $_POST['password'] ?? '';
     $role     = $_POST['role'] ?? 'staff';
@@ -81,6 +88,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <!-- ======== ADD USER FORM ======== -->
 <div class="form-box" style="max-width:420px;">
     <form method="POST" action="register.php">
+        <?= mf_csrf_field() ?>
         <div class="form-group">
             <label>Username *</label>
             <input type="text" name="username" placeholder="Enter username" required>

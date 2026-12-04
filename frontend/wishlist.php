@@ -9,7 +9,8 @@
  */
 
 // ---------- Session bootstrap --------------------------------
-session_start();
+require_once __DIR__ . '/../backend/security.php';
+mf_session_start();
 require_once __DIR__ . '/../backend/db.php';
 require_once __DIR__ . '/../backend/auth_helper.php';
 
@@ -21,6 +22,11 @@ if (!is_customer_logged_in()) {
 }
 
 $customer_id = (int) $_SESSION['customer_id'];
+
+// ---------- CSRF guard for wishlist mutations -----------------
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !mf_csrf_valid()) {
+    mf_csrf_fail('wishlist.php', '');
+}
 
 // ---------- Handle remove-from-wishlist action ---------------
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['remove_wishlist'])) {
@@ -167,11 +173,13 @@ $wishlist = mysqli_stmt_get_result($stmt);
                             </td>
                             <td class="text-center">
                                 <form method="POST" action="wishlist.php" class="d-inline">
+                                    <?= mf_csrf_field() ?>
                                     <input type="hidden" name="product_id" value="<?= $item['id'] ?>">
                                     <button type="submit" name="move_to_cart" class="btn btn-sm btn-accent"><i class="bi bi-cart-plus me-1"></i>Move to Cart</button>
                                 </form>
                                 <a href="product.php?id=<?= $item['id'] ?>" class="btn btn-sm btn-outline-dark"><i class="bi bi-eye me-1"></i>View</a>
                                 <form method="POST" action="wishlist.php" class="d-inline">
+                                    <?= mf_csrf_field() ?>
                                     <input type="hidden" name="product_id" value="<?= $item['id'] ?>">
                                     <button type="submit" name="remove_wishlist" class="btn btn-sm btn-outline-danger" data-confirm="Remove from wishlist?"><i class="bi bi-heart-broken"></i></button>
                                 </form>

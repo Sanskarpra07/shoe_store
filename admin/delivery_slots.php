@@ -9,14 +9,24 @@
  */
 
 // --- Session bootstrap + shared layout header --------------------------------
-session_start();
+require_once __DIR__ . '/../backend/security.php';
+mf_session_start();
 $page_title = 'Delivery Slots';
 $current_page = 'delivery_slots';
 require_once 'includes/header.php';
 
 $errors = [];
+if (!empty($_SESSION['error'])) {
+    $errors[] = $_SESSION['error'];
+    unset($_SESSION['error']);
+}
 $success = $_SESSION['success'] ?? '';
 unset($_SESSION['success']);
+
+// --- CSRF guard for every POST action on this page --------------------------------
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !mf_csrf_valid()) {
+    mf_csrf_fail('delivery_slots.php', 'error');
+}
 
 // --- Handle quick actions: toggle active / delete (POST) -------------------------
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['slot_action'])) {
@@ -98,6 +108,7 @@ $slots = mysqli_query($conn, "SELECT * FROM delivery_slots ORDER BY slot_time AS
     <div class="form-box">
         <h3><i class="bi bi-clock"></i> <?= $edit_slot ? 'Edit Slot' : 'Add New Slot' ?></h3>
         <form method="POST" action="delivery_slots.php">
+            <?= mf_csrf_field() ?>
             <input type="hidden" name="slot_id" value="<?= $edit_slot['id'] ?? 0 ?>">
             <div class="form-group">
                 <label>Slot Name *</label>
@@ -152,6 +163,7 @@ $slots = mysqli_query($conn, "SELECT * FROM delivery_slots ORDER BY slot_time AS
                     <div style="display:flex; gap:6px; justify-content:center; flex-wrap:wrap;">
                         <a class="btn btn-small" href="delivery_slots.php?edit=<?= $s['id'] ?>"><i class="bi bi-pencil"></i> Edit</a>
                         <form method="POST" action="delivery_slots.php" style="display:inline;">
+                            <?= mf_csrf_field() ?>
                             <input type="hidden" name="slot_action" value="toggle">
                             <input type="hidden" name="slot_id" value="<?= $s['id'] ?>">
                             <button type="submit" class="btn btn-gray btn-small">
@@ -159,6 +171,7 @@ $slots = mysqli_query($conn, "SELECT * FROM delivery_slots ORDER BY slot_time AS
                             </button>
                         </form>
                         <form method="POST" action="delivery_slots.php" style="display:inline;">
+                            <?= mf_csrf_field() ?>
                             <input type="hidden" name="slot_action" value="delete">
                             <input type="hidden" name="slot_id" value="<?= $s['id'] ?>">
                             <button type="submit" class="btn btn-red btn-small" data-confirm="Delete this delivery slot?"><i class="bi bi-trash"></i> Delete</button>

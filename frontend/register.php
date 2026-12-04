@@ -9,7 +9,8 @@
  */
 
 // ---------- Session bootstrap --------------------------------
-session_start();
+require_once __DIR__ . '/../backend/security.php';
+mf_session_start();
 require_once __DIR__ . '/../backend/db.php';
 require_once __DIR__ . '/../backend/auth_helper.php';
 
@@ -20,10 +21,16 @@ if (is_customer_logged_in()) {
 }
 
 $errors = [];
+if (!empty($_SESSION['register_error'])) {
+    $errors[] = $_SESSION['register_error'];
+    unset($_SESSION['register_error']);
+}
 
 // ---------- Handle registration form submit -----------------
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!mf_csrf_valid()) { mf_csrf_fail('register.php', 'register_error'); }
+
     $full_name = trim($_POST['full_name'] ?? '');
     $email     = trim($_POST['email'] ?? '');
     $phone     = trim($_POST['phone'] ?? '');
@@ -108,6 +115,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                     <!-- ======== REGISTER FORM ======== -->
                     <form method="POST" action="register.php">
+                        <?= mf_csrf_field() ?>
                         <div class="mb-3">
                             <label class="form-label fw-semibold small">Full Name <span class="text-danger">*</span></label>
                             <input type="text" name="full_name" class="form-control" required

@@ -9,16 +9,23 @@
  */
 
 // --- Session bootstrap + shared layout header --------------------------------
-session_start();
+require_once __DIR__ . '/../backend/security.php';
+mf_session_start();
 $page_title = 'Stock Log';
 $current_page = 'stock_log';
 require_once 'includes/header.php';
 
 $errors = [];
+if (!empty($_SESSION['error'])) {
+    $errors[] = $_SESSION['error'];
+    unset($_SESSION['error']);
+}
 $success = "";
 
 // --- Handle stock adjustment form (POST) ------------------------------------------
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!mf_csrf_valid()) { mf_csrf_fail('stock_log.php', 'error'); }
+
     $product_id    = (int)($_POST['product_id'] ?? 0);
     $change_amount = (int)($_POST['change_amount'] ?? 0);
     $type          = $_POST['type'] ?? 'add';
@@ -102,6 +109,7 @@ $logs = mysqli_query($conn,
     <div class="form-box">
         <h3>Adjust Stock</h3>
         <form method="POST" action="stock_log.php">
+            <?= mf_csrf_field() ?>
             <div class="form-group">
                 <label>Product *</label>
                 <select name="product_id" required>

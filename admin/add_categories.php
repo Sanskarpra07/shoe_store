@@ -10,12 +10,17 @@
  */
 
 // --- Session bootstrap + shared layout header --------------------------------
-session_start();
+require_once __DIR__ . '/../backend/security.php';
+mf_session_start();
 $page_title = 'Add/Edit Category';
 $current_page = 'categories';
 require_once 'includes/header.php';
 
 $errors = [];
+if (!empty($_SESSION['error'])) {
+    $errors[] = $_SESSION['error'];
+    unset($_SESSION['error']);
+}
 $is_edit = false;
 $category = ['id' => '', 'name' => '', 'description' => '', 'icon' => ''];
 
@@ -31,6 +36,8 @@ if (isset($_GET['action']) && $_GET['action'] === 'edit' && isset($_GET['id'])) 
 
 // --- Handle form submission (create / update) -------------------------------------
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!mf_csrf_valid()) { mf_csrf_fail('add_categories.php', 'error'); }
+
     $name = trim($_POST['name'] ?? '');
     $description = trim($_POST['description'] ?? '');
     $icon = trim($_POST['icon'] ?? '');
@@ -91,6 +98,7 @@ $selected_icon = $is_edit ? ($category['icon'] ?? '') : ($_POST['icon'] ?? '');
 <!-- ======== CATEGORY FORM ======== -->
 <div class="form-box">
     <form method="POST" action="add_categories.php">
+        <?= mf_csrf_field() ?>
         <input type="hidden" name="category_id" value="<?= $category['id'] ?>">
 
         <!-- Category name -->

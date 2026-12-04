@@ -9,7 +9,8 @@
  */
 
 // ---------- Session bootstrap ----------
-session_start();
+require_once __DIR__ . '/../backend/security.php';
+mf_session_start();
 
 // ---------- Shared includes ----------
 require_once __DIR__ . '/../backend/db.php';

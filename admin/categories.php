@@ -10,12 +10,18 @@
  */
 
 // --- Session bootstrap + shared layout header --------------------------------
-session_start();
+require_once __DIR__ . '/../backend/security.php';
+mf_session_start();
 $page_title = 'Categories';
 $current_page = 'categories';
 require_once 'includes/header.php';
 
 $errors = [];
+
+// --- CSRF guard for every POST action on this page --------------------------------
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !mf_csrf_valid()) {
+    mf_csrf_fail('categories.php', 'error');
+}
 
 // --- Handle category deletion (POST) ----------------------------------------------
 if (isset($_POST['action']) && $_POST['action'] === 'delete' && isset($_POST['id'])) {
@@ -125,6 +131,7 @@ unset($_SESSION['success'], $_SESSION['error']);
             <div style="display:flex; gap:6px; justify-content:center;">
                 <a class="btn btn-small" href="add_categories.php?action=edit&id=<?= $row['id'] ?>"><i class="bi bi-pencil"></i> Edit</a>
                 <form method="POST" action="categories.php" style="display:inline;">
+                    <?= mf_csrf_field() ?>
                     <input type="hidden" name="action" value="delete">
                     <input type="hidden" name="id" value="<?= $row['id'] ?>">
                     <button type="submit" class="btn btn-red btn-small" data-confirm="Delete this category?"><i class="bi bi-trash"></i> Delete</button>
