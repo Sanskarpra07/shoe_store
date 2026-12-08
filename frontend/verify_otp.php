@@ -117,27 +117,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['verify'])) {
 <?php frontend_navbar(); ?>
 
 <!-- ======== PAGE CONTENT ======== -->
-<div class="container py-5">
-    <div class="row justify-content-center">
-        <div class="col-md-6 col-lg-5">
-            <div class="card shadow-sm border-0 rounded-3">
-                <div class="card-header text-center py-4 fw-bold">
-                    <i class="bi bi-shield-lock me-2 text-primary"></i><?= $mode === 'reset' ? 'Verify OTP — Password Reset' : 'Email Verification' ?>
+<main class="auth-section">
+    <div class="container">
+        <div class="auth-shell">
+            <aside class="auth-aside">
+                <span class="eyebrow eyebrow--light">One last step</span>
+                <h2><?= $mode === 'reset' ? 'Confirm it\'s really you.' : 'Verify your email address.' ?></h2>
+                <p>We sent a six-digit code to your inbox. Enter it to <?= $mode === 'reset' ? 'continue resetting your password' : 'activate your MegaFoot account' ?>.</p>
+                <ul class="auth-perks">
+                    <li><i class="bi bi-check-circle"></i>Check your inbox and spam folder</li>
+                    <li><i class="bi bi-check-circle"></i>The code expires after 10 minutes</li>
+                    <li><i class="bi bi-check-circle"></i>Resend a fresh code any time</li>
+                </ul>
+            </aside>
+
+            <div class="auth-card card">
+                <div class="card-header">
+                    <i class="bi bi-shield-lock me-2"></i><?= $mode === 'reset' ? 'Verify OTP — password reset' : 'Email verification' ?>
                 </div>
-                <div class="card-body p-4">
+                <div class="card-body">
                     <?php if ($success): ?>
                         <div class="alert alert-success py-2 small"><?= htmlspecialchars($success) ?></div>
                     <?php endif; ?>
 
                     <p class="text-muted small">
-                        We sent a 6-digit OTP code to <strong><?= htmlspecialchars($email) ?></strong>.
+                        We sent a 6-digit code to <strong class="text-dark"><?= htmlspecialchars($email) ?></strong>.
                         Enter it below to <?= $mode === 'reset' ? 'confirm your identity' : 'verify your account' ?>.
                     </p>
 
                     <?php if (demo_mode_enabled() && !empty($demo_otp)): ?>
                         <div class="alert alert-info py-2 small">
-                            <strong>Demo Mode:</strong> Since mail is not configured on localhost,
-                            your OTP is <span class="fw-bold fs-5"><?= htmlspecialchars($demo_otp) ?></span>
+                            <strong>Demo mode:</strong> mail is not configured locally, so your OTP is
+                            <span class="fw-bold fs-5"><?= htmlspecialchars($demo_otp) ?></span>
                         </div>
                     <?php endif; ?>
 
@@ -148,10 +159,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['verify'])) {
                     <!-- ======== OTP VERIFICATION FORM ======== -->
                     <form method="POST" action="verify_otp.php">
                         <?= mf_csrf_field() ?>
-                        <div class="mb-3">
-                            <label class="form-label fw-semibold small">Enter OTP Code <span class="text-danger">*</span></label>
-                            <input type="text" name="otp" class="form-control text-center fs-4" maxlength="6" required
-                                   placeholder="______" pattern="[0-9]{6}">
+                        <div class="mb-4">
+                            <label class="form-label" for="otp-code">Enter OTP code <span class="text-danger">*</span></label>
+                            <input type="text" id="otp-code" name="otp" class="form-control text-center fs-4" maxlength="6" required
+                                   placeholder="______" pattern="[0-9]{6}" inputmode="numeric" autocomplete="one-time-code" autofocus>
                         </div>
                         <button type="submit" name="verify" class="btn btn-accent w-100">
                             <i class="bi bi-check-circle me-1"></i>Verify OTP
@@ -160,7 +171,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['verify'])) {
 
                     <div class="text-center mt-3 small">
                         Didn't receive the code?
-                        <form method="POST" action="verify_otp.php" style="display:inline;">
+                        <form method="POST" action="verify_otp.php" class="d-inline">
                             <?= mf_csrf_field() ?>
                             <button type="submit" name="resend" class="btn btn-link btn-sm p-0 align-baseline">Resend OTP</button>
                         </form>
@@ -172,7 +183,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['verify'])) {
             </div>
         </div>
     </div>
-</div>
+</main>
 
 <!-- ======== FOOTER ======== -->
 <?php frontend_footer(); ?>

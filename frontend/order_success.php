@@ -41,39 +41,45 @@ unset($_SESSION['last_order']);
 <?php frontend_navbar(); ?>
 
 <!-- ======== Order Confirmation ======== -->
-<div class="container py-5 text-center">
-    <div class="card shadow-sm border-0 rounded-3 mx-auto" style="max-width: 500px;">
-        <div class="card-body p-5">
-            <div class="mb-4">
-                <i class="bi bi-check-circle-fill text-success" style="font-size: 5rem;"></i>
-            </div>
-            <h2 class="fw-bold text-success">Order Placed Successfully!</h2>
-            <?php if ($success): ?>
-                <p class="mt-3 fs-5"><?= htmlspecialchars($success) ?></p>
-            <?php else: ?>
-                <p class="mt-3 fs-5">Thank you for your purchase!</p>
-            <?php endif; ?>
+<section class="result-section">
+    <div class="container">
+        <div class="result-card">
+            <span class="result-icon result-icon--success"><i class="bi bi-check-lg"></i></span>
+            <span class="eyebrow justify-content-center">Order confirmed</span>
+            <h1>Thank you for your order!</h1>
+            <p><?= $success ? htmlspecialchars($success) : 'Your order has been placed successfully. We will keep you updated as it moves through delivery.' ?></p>
+
             <?php if ($last_order): ?>
-                <p class="text-muted mb-1">
+                <div class="result-meta">
+                    <div>
+                        <span>Order number</span>
+                        <strong>#<?= (int) $last_order['id'] ?></strong>
+                    </div>
+                    <div>
+                        <span>Order total</span>
+                        <strong>NPR <?= number_format($last_order['total'], 2) ?></strong>
+                    </div>
                     <?php if (!empty($last_order['slot'])): ?>
-                        <strong>Delivery Slot:</strong> <?= htmlspecialchars($last_order['slot']) ?><br>
+                        <div>
+                            <span>Delivery slot</span>
+                            <strong><?= htmlspecialchars($last_order['slot']) ?></strong>
+                        </div>
                     <?php endif; ?>
-                    <strong>Order Total:</strong> NPR <?= number_format($last_order['total'], 2) ?>
-                </p>
-                <a href="invoice.php?order_id=<?= $last_order['id'] ?>" target="_blank" class="btn btn-outline-dark btn-sm px-3 mb-3">
-                    <i class="bi bi-receipt me-1"></i>View Invoice
-                </a><br>
+                </div>
             <?php endif; ?>
 
-            <!-- Quick Links -->
-            <div class="mt-2 d-flex gap-2 justify-content-center">
-                <a href="track_order.php" class="btn btn-outline-success px-3"><i class="bi bi-box me-1"></i>Track Order</a>
-                <a href="shop.php" class="btn btn-accent px-4">Continue Shopping</a>
-                <a href="index.php" class="btn btn-outline-dark px-4">Home</a>
+            <div class="result-actions">
+                <?php if ($last_order): ?>
+                    <a href="invoice.php?order_id=<?= (int) $last_order['id'] ?>" target="_blank" class="btn btn-outline-dark">
+                        <i class="bi bi-receipt me-1"></i>View invoice
+                    </a>
+                <?php endif; ?>
+                <a href="track_order.php" class="btn btn-outline-success"><i class="bi bi-box me-1"></i>Track order</a>
+                <a href="shop.php" class="btn btn-accent px-4">Continue shopping</a>
             </div>
         </div>
     </div>
-</div>
+</section>
 
 <!-- ======== Footer ======== -->
 <?php frontend_footer(); ?>

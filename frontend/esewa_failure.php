@@ -61,6 +61,7 @@ unset($_SESSION['order_id_on_payment']);
     <meta charset="UTF-8">
     <link rel="icon" type="image/png" href="assets/img/favicon.png">
     <link rel="shortcut icon" type="image/x-icon" href="favicon.ico">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Payment Failed - MegaFoot</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
@@ -72,19 +73,21 @@ unset($_SESSION['order_id_on_payment']);
 <?php frontend_navbar(); ?>
 
 <!-- ======== Page Content ======== -->
-<div class="container py-4 text-center">
-    <div class="card shadow-sm border-0 rounded-3 mx-auto" style="max-width: 450px;">
-        <div class="card-body p-5">
-            <i class="bi bi-x-circle-fill text-danger" style="font-size: 5rem;"></i>
-            <h2 class="fw-bold text-danger mt-3">Payment Failed</h2>
-            <p class="text-muted mt-2">Your payment was not completed. You can try again or choose another payment option.</p>
-            <div class="mt-4 d-flex gap-2 justify-content-center">
-                <a href="cart.php" class="btn btn-accent">Back to Cart</a>
-                <a href="checkout.php" class="btn btn-outline-dark">Try Again</a>
+<section class="result-section">
+    <div class="container">
+        <div class="result-card">
+            <span class="result-icon result-icon--danger"><i class="bi bi-x-lg"></i></span>
+            <span class="eyebrow justify-content-center">Payment not completed</span>
+            <h1>Payment failed</h1>
+            <p>Your payment was not completed, so the order was not confirmed. You can try again or choose another payment option at checkout.</p>
+            <div class="result-actions">
+                <a href="cart.php" class="btn btn-accent"><i class="bi bi-bag me-1"></i>Back to cart</a>
+                <a href="checkout.php" class="btn btn-outline-dark">Try again</a>
+                <a href="contact.php" class="btn btn-outline-secondary">Contact support</a>
             </div>
         </div>
     </div>
-</div>
+</section>
 
 <!-- ======== Footer ======== -->
 <?php frontend_footer(); ?>

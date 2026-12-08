@@ -66,14 +66,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <?php frontend_navbar(); ?>
 
 <!-- ======== PAGE CONTENT ======== -->
-<div class="container py-5">
-    <div class="row justify-content-center">
-        <div class="col-md-6 col-lg-5">
-            <div class="card shadow-sm border-0 rounded-3">
-                <div class="card-header text-center py-4 fw-bold">
-                    <i class="bi bi-shield-lock me-2 text-primary"></i>Set a new password
+<main class="auth-section">
+    <div class="container">
+        <div class="auth-shell">
+            <aside class="auth-aside">
+                <span class="eyebrow eyebrow--light">Almost done</span>
+                <h2>Choose a password you'll remember.</h2>
+                <p>Use at least six characters and avoid reusing a password from another account.</p>
+                <ul class="auth-perks">
+                    <li><i class="bi bi-check-circle"></i>Use a mix of letters and numbers</li>
+                    <li><i class="bi bi-check-circle"></i>Never share your password</li>
+                    <li><i class="bi bi-check-circle"></i>Sign in again once it's updated</li>
+                </ul>
+            </aside>
+
+            <div class="auth-card card">
+                <div class="card-header">
+                    <i class="bi bi-shield-lock me-2"></i>Set a new password
                 </div>
-                <div class="card-body p-4">
+                <div class="card-body">
                     <?php if (!empty($errors)): ?>
                         <div class="alert alert-danger py-2 small">
                             <?php foreach ($errors as $e): ?><div><?= htmlspecialchars($e) ?></div><?php endforeach; ?>
@@ -81,29 +92,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <?php endif; ?>
 
                     <p class="text-muted small">
-                        Account email: <strong><?= htmlspecialchars($email) ?></strong>
+                        Account email: <strong class="text-dark"><?= htmlspecialchars($email) ?></strong>
                     </p>
 
                     <!-- ======== RESET PASSWORD FORM ======== -->
                     <form method="POST" action="reset_password.php">
                         <?= mf_csrf_field() ?>
                         <div class="mb-3">
-                            <label class="form-label fw-semibold small">New Password <span class="text-danger">*</span></label>
-                            <input type="password" name="password" class="form-control" required minlength="6">
+                            <label class="form-label" for="reset-password">New password <span class="text-danger">*</span></label>
+                            <input type="password" id="reset-password" name="password" class="form-control" required minlength="6" autofocus>
                         </div>
                         <div class="mb-4">
-                            <label class="form-label fw-semibold small">Confirm New Password <span class="text-danger">*</span></label>
-                            <input type="password" name="confirm_password" class="form-control" required minlength="6">
+                            <label class="form-label" for="reset-confirm">Confirm new password <span class="text-danger">*</span></label>
+                            <input type="password" id="reset-confirm" name="confirm_password" class="form-control" required minlength="6">
                         </div>
                         <button type="submit" class="btn btn-accent w-100">
-                            <i class="bi bi-check-circle me-1"></i>Save New Password
+                            <i class="bi bi-check-circle me-1"></i>Save new password
                         </button>
                     </form>
                 </div>
             </div>
         </div>
     </div>
-</div>
+</main>
 
 <!-- ======== FOOTER ======== -->
 <?php frontend_footer(); ?>

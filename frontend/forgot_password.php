@@ -74,42 +74,52 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <?php frontend_navbar(); ?>
 
 <!-- ======== PAGE CONTENT ======== -->
-<div class="container py-5">
-    <div class="row justify-content-center">
-        <div class="col-md-6 col-lg-5">
-            <div class="card shadow-sm border-0 rounded-3">
-                <div class="card-header text-center py-4 fw-bold">
-                    <i class="bi bi-key me-2 text-warning"></i>Forgot password
+<main class="auth-section">
+    <div class="container">
+        <div class="auth-shell">
+            <aside class="auth-aside">
+                <span class="eyebrow eyebrow--light">Account recovery</span>
+                <h2>Let's get you back into your account.</h2>
+                <p>We'll email a one-time code to verify it's you, then you can choose a new password.</p>
+                <ul class="auth-perks">
+                    <li><i class="bi bi-check-circle"></i>Secure one-time verification code</li>
+                    <li><i class="bi bi-check-circle"></i>Code expires after 10 minutes</li>
+                    <li><i class="bi bi-check-circle"></i>Your saved cart and wishlist stay intact</li>
+                </ul>
+            </aside>
+
+            <div class="auth-card card">
+                <div class="card-header">
+                    <i class="bi bi-key me-2"></i>Forgot password
                 </div>
-                <div class="card-body p-4">
+                <div class="card-body">
                     <?php if ($errors): ?>
                         <div class="alert alert-danger py-2 small"><?= htmlspecialchars($errors) ?></div>
                     <?php endif; ?>
 
                     <p class="text-muted small">
-                        Enter the email address linked to your account. We will send you an OTP
-                        to verify your identity, after which you can set a new password.
+                        Enter the email address linked to your account and we will send you a verification code.
                     </p>
 
                     <!-- ======== FORGOT PASSWORD FORM ======== -->
                     <form method="POST" action="forgot_password.php">
                         <?= mf_csrf_field() ?>
-                        <div class="mb-3">
-                            <label class="form-label fw-semibold small">Email Address <span class="text-danger">*</span></label>
-                            <input type="email" name="email" class="form-control" required placeholder="you@example.com">
+                        <div class="mb-4">
+                            <label class="form-label" for="forgot-email">Email address <span class="text-danger">*</span></label>
+                            <input type="email" id="forgot-email" name="email" class="form-control" required placeholder="you@example.com" autofocus>
                         </div>
                         <button type="submit" class="btn btn-accent w-100">
                             <i class="bi bi-envelope-check me-1"></i>Send OTP
                         </button>
                     </form>
                     <p class="text-center mt-3 small mb-0">
-                        <a href="login.php" class="text-muted"><i class="bi bi-arrow-left me-1"></i>Back to Login</a>
+                        <a href="login.php" class="text-muted"><i class="bi bi-arrow-left me-1"></i>Back to login</a>
                     </p>
                 </div>
             </div>
         </div>
     </div>
-</div>
+</main>
 
 <!-- ======== FOOTER ======== -->
 <?php frontend_footer(); ?>

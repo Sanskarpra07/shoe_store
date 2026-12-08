@@ -127,8 +127,23 @@ $order_count = mysqli_fetch_assoc(mysqli_query($conn,
 <!-- ======== NAVBAR ======== -->
 <?php frontend_navbar(); ?>
 
+<!-- ======== PAGE HEAD ======== -->
+<header class="page-head pb-0">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="index.php">Home</a></li>
+                <li class="breadcrumb-item active" aria-current="page">My account</li>
+            </ol>
+        </nav>
+        <span class="eyebrow">Your space</span>
+        <h1>My account</h1>
+        <p>Manage your details, password and recent orders in one place.</p>
+    </div>
+</header>
+
 <!-- ======== PAGE CONTENT ======== -->
-<div class="container py-5">
+<div class="container pb-5">
     <?php if (isset($_GET['verified'])): ?>
         <div class="alert alert-success alert-dismissible fade show">
             <i class="bi bi-check-circle me-1"></i>Your email has been verified successfully! Welcome to MegaFoot.
@@ -138,7 +153,7 @@ $order_count = mysqli_fetch_assoc(mysqli_query($conn,
 
     <?php if ($success): ?>
         <div class="alert alert-success alert-dismissible fade show">
-            <?= $success ?>
+            <?= htmlspecialchars($success) ?>
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     <?php endif; ?>
@@ -153,173 +168,161 @@ $order_count = mysqli_fetch_assoc(mysqli_query($conn,
         </div>
     <?php endif; ?>
 
-    <!-- ======== ACCOUNT SIDEBAR ======== -->
-    <div class="row g-4">
-        <div class="col-lg-3">
-            <div class="card shadow-sm border-0 rounded-3">
-                <div class="card-body text-center p-4">
-                    <div class="bg-dark text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3"
-                         style="width:80px; height:80px; font-size:2rem;">
-                        <?= strtoupper($customer['full_name'][0]) ?>
-                    </div>
-                    <h5 class="fw-bold mb-0"><?= htmlspecialchars($customer['full_name']) ?></h5>
-                    <p class="text-muted small"><?= htmlspecialchars($customer['email']) ?></p>
-                    <?php if ($customer['is_verified']): ?>
-                        <span class="badge bg-success"><i class="bi bi-patch-check me-1"></i>Verified</span>
-                    <?php else: ?>
-                        <span class="badge bg-warning text-dark"><i class="bi bi-exclamation-circle me-1"></i>Not Verified</span>
-                    <?php endif; ?>
-                    <hr>
-                    <a href="my_account.php" class="d-block text-decoration-none mb-2"><i class="bi bi-person me-2"></i>Profile</a>
-                    <a href="my_orders.php" class="d-block text-decoration-none"><i class="bi bi-box-seam me-2"></i>My Orders</a>
-                </div>
+    <div class="account-shell">
+        <!-- ======== ACCOUNT SIDEBAR ======== -->
+        <aside class="account-sidebar">
+            <div class="account-avatar" aria-hidden="true">
+                <?= htmlspecialchars(strtoupper(mb_substr(trim($customer['full_name']), 0, 1) ?: 'M')) ?>
             </div>
-        </div>
+            <h2><?= htmlspecialchars($customer['full_name']) ?></h2>
+            <p class="account-email"><?= htmlspecialchars($customer['email']) ?></p>
+            <?php if ($customer['is_verified']): ?>
+                <span class="badge bg-success"><i class="bi bi-patch-check me-1"></i>Verified</span>
+            <?php else: ?>
+                <span class="badge bg-warning text-dark"><i class="bi bi-exclamation-circle me-1"></i>Not verified</span>
+            <?php endif; ?>
 
-        <div class="col-lg-9">
+            <nav class="account-nav" aria-label="Account navigation">
+                <a href="my_account.php" class="active" aria-current="page"><i class="bi bi-person"></i>Profile</a>
+                <a href="my_orders.php"><i class="bi bi-box-seam"></i>My orders</a>
+                <a href="wishlist.php"><i class="bi bi-heart"></i>My wishlist</a>
+                <a href="track_order.php"><i class="bi bi-geo-alt"></i>Track order</a>
+                <a href="logout.php" class="account-nav__logout"><i class="bi bi-box-arrow-left"></i>Log out</a>
+            </nav>
+        </aside>
+
+        <div class="account-main">
             <!-- ======== ACCOUNT STATS ======== -->
-            <div class="row g-3 mb-4">
-                <div class="col-md-4">
-                    <div class="card stat-card border-0 shadow-sm p-3">
-                        <div class="d-flex justify-content-between">
-                            <div>
-                                <div class="fs-3 fw-bold"><?= $order_count ?></div>
-                                <div class="text-muted small">Total Orders</div>
-                            </div>
-                            <i class="bi bi-bag fs-2 text-primary"></i>
-                        </div>
+            <div class="account-stats">
+                <div class="account-stat">
+                    <div>
+                        <div class="account-stat__value"><?= (int) $order_count ?></div>
+                        <div class="account-stat__label">Total orders</div>
                     </div>
+                    <span class="account-stat__icon"><i class="bi bi-bag"></i></span>
                 </div>
-                <div class="col-md-4">
-                    <div class="card stat-card border-0 shadow-sm p-3">
-                        <div class="d-flex justify-content-between">
-                            <div>
-                                <div class="fs-3 fw-bold">NPR <?= number_format($total_spent, 2) ?></div>
-                                <div class="text-muted small">Total Spent</div>
-                            </div>
-                            <i class="bi bi-cash-stack fs-2 text-success"></i>
-                        </div>
+                <div class="account-stat">
+                    <div>
+                        <div class="account-stat__value">NPR <?= number_format($total_spent, 2) ?></div>
+                        <div class="account-stat__label">Total spent</div>
                     </div>
+                    <span class="account-stat__icon account-stat__icon--success"><i class="bi bi-cash-stack"></i></span>
                 </div>
-                <div class="col-md-4">
-                    <div class="card stat-card border-0 shadow-sm p-3">
-                        <div class="d-flex justify-content-between">
-                            <div>
-                                <div class="fs-3 fw-bold">
-                                    <?php
-                                    $reviews = mysqli_fetch_assoc(mysqli_query($conn, "SELECT COUNT(*) AS c FROM reviews WHERE customer_id = $customer_id"));
-                                    echo $reviews['c'];
-                                    ?>
-                                </div>
-                                <div class="text-muted small">Reviews Written</div>
-                            </div>
-                            <i class="bi bi-star fs-2 text-warning"></i>
+                <div class="account-stat">
+                    <div>
+                        <div class="account-stat__value">
+                            <?php
+                            $reviews = mysqli_fetch_assoc(mysqli_query($conn, "SELECT COUNT(*) AS c FROM reviews WHERE customer_id = $customer_id"));
+                            echo (int) $reviews['c'];
+                            ?>
                         </div>
+                        <div class="account-stat__label">Reviews written</div>
                     </div>
+                    <span class="account-stat__icon account-stat__icon--warning"><i class="bi bi-star"></i></span>
                 </div>
             </div>
 
-            <!-- ======== EDIT PROFILE FORM ======== -->
-            <div class="card shadow-sm border-0 rounded-3 mb-4">
-                <div class="card-header bg-white fw-semibold py-3">
-                    <i class="bi bi-person-lines-fill me-2 text-primary"></i>Edit Profile
+            <!-- ======== EDIT PROFILE ======== -->
+            <section class="panel">
+                <div class="panel-header">
+                    <h2><i class="bi bi-person-lines-fill me-2"></i>Edit profile</h2>
                 </div>
-                <div class="card-body">
+                <div class="panel-body">
                     <form method="POST" action="my_account.php">
                         <?= mf_csrf_field() ?>
                         <input type="hidden" name="action" value="profile">
                         <div class="row g-3 mb-3">
                             <div class="col-md-6">
-                                <label class="form-label fw-semibold small">Full Name <span class="text-danger">*</span></label>
-                                <input type="text" name="full_name" class="form-control" required value="<?= htmlspecialchars($customer['full_name']) ?>">
+                                <label class="form-label" for="acct-name">Full name <span class="text-danger">*</span></label>
+                                <input type="text" id="acct-name" name="full_name" class="form-control" required value="<?= htmlspecialchars($customer['full_name']) ?>">
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label fw-semibold small">Email</label>
-                                <input type="email" class="form-control" value="<?= htmlspecialchars($customer['email']) ?>" disabled>
+                                <label class="form-label" for="acct-email">Email</label>
+                                <input type="email" id="acct-email" class="form-control" value="<?= htmlspecialchars($customer['email']) ?>" disabled>
                                 <small class="text-muted">Email cannot be changed</small>
                             </div>
                         </div>
-                        <div class="row g-3 mb-3">
+                        <div class="row g-3 mb-4">
                             <div class="col-md-6">
-                                <label class="form-label fw-semibold small">Phone</label>
-                                <input type="text" name="phone" class="form-control" value="<?= htmlspecialchars($customer['phone'] ?? '') ?>">
+                                <label class="form-label" for="acct-phone">Phone</label>
+                                <input type="text" id="acct-phone" name="phone" class="form-control" value="<?= htmlspecialchars($customer['phone'] ?? '') ?>">
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label fw-semibold small">Address</label>
-                                <input type="text" name="address" class="form-control" value="<?= htmlspecialchars($customer['address'] ?? '') ?>">
+                                <label class="form-label" for="acct-address">Address</label>
+                                <input type="text" id="acct-address" name="address" class="form-control" value="<?= htmlspecialchars($customer['address'] ?? '') ?>">
                             </div>
                         </div>
-                        <button type="submit" class="btn btn-accent"><i class="bi bi-check me-1"></i>Save Changes</button>
+                        <button type="submit" class="btn btn-accent"><i class="bi bi-check me-1"></i>Save changes</button>
                     </form>
                 </div>
-            </div>
+            </section>
 
-            <!-- ======== CHANGE PASSWORD FORM ======== -->
-            <div class="card shadow-sm border-0 rounded-3 mb-4">
-                <div class="card-header bg-white fw-semibold py-3">
-                    <i class="bi bi-key me-2 text-warning"></i>Change Password
+            <!-- ======== CHANGE PASSWORD ======== -->
+            <section class="panel">
+                <div class="panel-header">
+                    <h2><i class="bi bi-key me-2"></i>Change password</h2>
                 </div>
-                <div class="card-body">
+                <div class="panel-body">
                     <form method="POST" action="my_account.php">
                         <?= mf_csrf_field() ?>
                         <input type="hidden" name="action" value="password">
-                        <div class="row g-3 mb-3">
+                        <div class="row g-3 mb-4">
                             <div class="col-md-4">
-                                <label class="form-label fw-semibold small">Current Password <span class="text-danger">*</span></label>
-                                <input type="password" name="current_password" class="form-control" required>
+                                <label class="form-label" for="acct-current">Current password <span class="text-danger">*</span></label>
+                                <input type="password" id="acct-current" name="current_password" class="form-control" required>
                             </div>
                             <div class="col-md-4">
-                                <label class="form-label fw-semibold small">New Password <span class="text-danger">*</span></label>
-                                <input type="password" name="new_password" class="form-control" required minlength="6">
+                                <label class="form-label" for="acct-new">New password <span class="text-danger">*</span></label>
+                                <input type="password" id="acct-new" name="new_password" class="form-control" required minlength="6">
                             </div>
                             <div class="col-md-4">
-                                <label class="form-label fw-semibold small">Confirm New <span class="text-danger">*</span></label>
-                                <input type="password" name="confirm_password" class="form-control" required minlength="6">
+                                <label class="form-label" for="acct-confirm">Confirm new password <span class="text-danger">*</span></label>
+                                <input type="password" id="acct-confirm" name="confirm_password" class="form-control" required minlength="6">
                             </div>
                         </div>
-                        <button type="submit" class="btn btn-dark"><i class="bi bi-shield-lock me-1"></i>Change Password</button>
+                        <button type="submit" class="btn btn-dark"><i class="bi bi-shield-lock me-1"></i>Change password</button>
                     </form>
                 </div>
-            </div>
+            </section>
 
             <!-- ======== RECENT ORDERS ======== -->
-            <div class="card shadow-sm border-0 rounded-3">
-                <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
-                    <h6 class="mb-0 fw-bold"><i class="bi bi-clock-history me-2 text-secondary"></i>Recent Orders</h6>
-                    <a href="my_orders.php" class="btn btn-sm btn-outline-dark">View All</a>
+            <section class="panel">
+                <div class="panel-header">
+                    <h2><i class="bi bi-clock-history me-2"></i>Recent orders</h2>
+                    <a href="my_orders.php" class="section-link">View all <i class="bi bi-arrow-right"></i></a>
                 </div>
-                <div class="card-body p-0">
+                <div class="panel-body panel-body--flush">
                     <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
-                        <thead class="table-light">
-                            <tr>
-                                <th class="ps-4">Order #</th>
-                                <th>Date</th>
-                                <th>Total</th>
-                                <th>Payment</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                        <?php while ($o = mysqli_fetch_assoc($recent_orders)): ?>
-                            <tr>
-                                <td class="ps-4 fw-semibold">
-                                    <a href="my_orders.php?view=<?= $o['id'] ?>" class="text-decoration-none">#<?= $o['id'] ?></a>
-                                </td>
-                                <td class="small"><?= date('d M Y, h:i A', strtotime($o['created_at'])) ?></td>
-                                <td class="fw-bold">NPR <?= number_format($o['total_amount'], 2) ?></td>
-                                <td><span class="badge bg-secondary"><?= strtoupper($o['payment_method']) ?></span></td>
-                                <td><span class="badge order-status-<?= $o['status'] ?>"><?= ucfirst($o['status']) ?></span></td>
-                            </tr>
-                        <?php endwhile; ?>
-                        <?php if (mysqli_num_rows($recent_orders) === 0): ?>
-                            <tr><td colspan="5" class="text-center text-muted py-4">No orders yet. <a href="shop.php">Start shopping!</a></td></tr>
-                        <?php endif; ?>
-                        </tbody>
-                    </table>
+                        <table class="table orders-table align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Order #</th>
+                                    <th>Date</th>
+                                    <th>Total</th>
+                                    <th>Payment</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            <?php while ($o = mysqli_fetch_assoc($recent_orders)): ?>
+                                <tr>
+                                    <td class="fw-semibold" data-label="Order">
+                                        <a href="my_orders.php?view=<?= (int) $o['id'] ?>" class="text-decoration-none">#<?= (int) $o['id'] ?></a>
+                                    </td>
+                                    <td class="small" data-label="Date"><?= date('d M Y, h:i A', strtotime($o['created_at'])) ?></td>
+                                    <td class="fw-bold" data-label="Total">NPR <?= number_format($o['total_amount'], 2) ?></td>
+                                    <td data-label="Payment"><span class="badge badge-brand"><?= htmlspecialchars(strtoupper($o['payment_method'])) ?></span></td>
+                                    <td data-label="Status"><span class="badge order-status-<?= htmlspecialchars($o['status']) ?>"><?= htmlspecialchars(ucfirst($o['status'])) ?></span></td>
+                                </tr>
+                            <?php endwhile; ?>
+                            <?php if (mysqli_num_rows($recent_orders) === 0): ?>
+                                <tr><td colspan="5" class="text-center text-muted py-4">No orders yet. <a href="shop.php">Start shopping</a>.</td></tr>
+                            <?php endif; ?>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
-            </div>
+            </section>
         </div>
     </div>
 </div>

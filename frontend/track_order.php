@@ -65,59 +65,95 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <!-- ======== Navbar ======== -->
 <?php frontend_navbar('track'); ?>
 
-<!-- ======== Track Order Page ======== -->
-<div class="container py-5">
-    <h2 class="section-title">Track Your Order</h2>
-    <p class="text-muted">Enter your order number and the email you used at checkout to see the latest status.</p>
-
-    <!-- Lookup Form -->
-    <div class="card shadow-sm border-0 rounded-3 mx-auto" style="max-width: 500px;">
-        <div class="card-body p-4">
-            <form method="POST" action="track_order.php">
-                <?= mf_csrf_field() ?>
-                <div class="mb-3">
-                    <label class="form-label fw-semibold small">Order Number <span class="text-danger">*</span></label>
-                    <input type="number" name="order_id" class="form-control" required
-                           placeholder="e.g. 1" value="<?= htmlspecialchars($_POST['order_id'] ?? '') ?>">
-                </div>
-                <div class="mb-4">
-                    <label class="form-label fw-semibold small">Email Address <span class="text-danger">*</span></label>
-                    <input type="email" name="email" class="form-control" required
-                           placeholder="you@example.com" value="<?= htmlspecialchars($_POST['email'] ?? '') ?>">
-                </div>
-                <button type="submit" class="btn btn-accent w-100">
-                    <i class="bi bi-search me-1"></i>Track Order
-                </button>
-            </form>
-        </div>
+<!-- ======== PAGE HEAD ======== -->
+<header class="page-head pb-0">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="index.php">Home</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Track order</li>
+            </ol>
+        </nav>
+        <span class="eyebrow">Where is my order?</span>
+        <h1>Track your order</h1>
+        <p>Enter your order number and the email you used at checkout to see the latest delivery status.</p>
     </div>
+</header>
 
-    <!-- ======== Lookup Results ======== -->
-    <?php if ($searched && !$order_found): ?>
-        <div class="alert alert-danger text-center mx-auto mt-4" style="max-width:500px;">
-            <i class="bi bi-x-circle me-1"></i>
-            No order found matching that order number and email.
-        </div>
-    <?php elseif ($order_found): ?>
-        <div class="card shadow-sm border-0 rounded-3 mt-5">
-            <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
-                <h6 class="mb-0 fw-bold"><i class="bi bi-box me-2 text-primary"></i>Order #<?= $order_found['id'] ?></h6>
-                <span class="badge fs-6 order-status-<?= $order_found['status'] ?>"><?= strtoupper($order_found['status']) ?></span>
+<!-- ======== Track Order ======== -->
+<div class="container pb-5">
+    <div class="track-grid">
+        <div class="track-side">
+            <section class="panel">
+                <div class="panel-header">
+                    <h2><i class="bi bi-search me-2"></i>Look up an order</h2>
+                </div>
+                <div class="panel-body">
+                    <form method="POST" action="track_order.php">
+                        <?= mf_csrf_field() ?>
+                        <div class="mb-3">
+                            <label class="form-label" for="track-id">Order number <span class="text-danger">*</span></label>
+                            <input type="number" id="track-id" name="order_id" class="form-control" required
+                                   placeholder="e.g. 1" value="<?= htmlspecialchars($_POST['order_id'] ?? '') ?>">
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label" for="track-email">Email address <span class="text-danger">*</span></label>
+                            <input type="email" id="track-email" name="email" class="form-control" required
+                                   placeholder="you@example.com" value="<?= htmlspecialchars($_POST['email'] ?? '') ?>">
+                        </div>
+                        <button type="submit" class="btn btn-accent w-100">
+                            <i class="bi bi-search me-1"></i>Track order
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <div class="track-help">
+                <i class="bi bi-info-circle"></i>
+                <div>
+                    <strong class="d-block text-dark mb-1">Need a hand?</strong>
+                    Your order number is in the confirmation email we sent after checkout. You can also
+                    <a href="my_orders.php">view your orders</a> if you're signed in.
+                </div>
             </div>
-            <div class="card-body">
-                <div class="row g-4">
-                    <div class="col-md-5">
-                        <h6 class="fw-semibold mb-3"><i class="bi bi-bag me-2"></i>Order Items</h6>
+        </div>
+
+        <div>
+            <?php if ($searched && !$order_found): ?>
+                <div class="panel empty-state">
+                    <i class="bi bi-x-circle"></i>
+                    <h4>No order found</h4>
+                    <p>We couldn't match that order number and email. Check both details and try again.</p>
+                    <a href="track_order.php" class="btn btn-outline-dark">Try another lookup</a>
+                </div>
+            <?php elseif ($order_found): ?>
+                <section class="panel">
+                    <div class="panel-header">
+                        <h2><i class="bi bi-box me-2"></i>Order #<?= (int) $order_found['id'] ?></h2>
+                        <span class="badge order-status-<?= htmlspecialchars($order_found['status']) ?>"><?= htmlspecialchars(ucfirst($order_found['status'])) ?></span>
+                    </div>
+                    <div class="panel-body">
+                        <h3 class="h6 fw-bold mb-3"><i class="bi bi-bag me-2 text-muted"></i>Order items</h3>
                         <div class="table-responsive">
-                            <table class="table table-sm align-middle">
+                            <table class="table orders-table align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Product</th>
+                                        <th>Qty</th>
+                                        <th class="text-end">Price</th>
+                                    </tr>
+                                </thead>
                                 <tbody>
                                 <?php foreach ($items as $item): ?>
                                     <tr>
-                                        <td><?= htmlspecialchars($item['product_name']) ?></td>
-                                        <td>x<?= $item['quantity'] ?></td>
-                                        <td class="text-end fw-semibold">NPR <?= number_format($item['price'], 2) ?></td>
+                                        <td data-label="Product"><?= htmlspecialchars($item['product_name'] ?? 'Product') ?></td>
+                                        <td data-label="Qty">x<?= (int) $item['quantity'] ?></td>
+                                        <td class="text-end fw-semibold" data-label="Price">NPR <?= number_format($item['price'], 2) ?></td>
                                     </tr>
                                 <?php endforeach; ?>
+                                <?php if (empty($items)): ?>
+                                    <tr><td colspan="3" class="text-center text-muted">No items recorded.</td></tr>
+                                <?php endif; ?>
                                 </tbody>
                                 <tfoot>
                                     <tr>
@@ -127,67 +163,66 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 </tfoot>
                             </table>
                         </div>
-                    </div>
 
-                    <!-- Delivery Status Tracker -->
-                    <div class="col-md-7">
-                        <h6 class="fw-semibold mb-3"><i class="bi bi-truck me-2"></i>Delivery Status</h6>
-                        <?php
-                        $steps = ['pending' => 'Order Placed', 'processing' => 'Processing', 'shipped' => 'Shipped', 'delivered' => 'Delivered'];
-                        $current_idx = array_search($order_found['status'], array_keys($steps));
-                        $idx = 0;
-                        foreach ($steps as $key => $label):
-                            $done = $order_found['status'] !== 'cancelled' && $idx <= (int)$current_idx;
-                        ?>
-                            <div class="d-flex align-items-center mb-3 <?= $done ? 'text-success' : 'text-muted' ?>">
-                                <?= $done ? '<i class="bi bi-check-circle-fill me-2"></i>' : '<i class="bi bi-circle me-2"></i>' ?>
-                                <span><?= $label ?></span>
-                                <?php if ($done && $key === $order_found['status']): ?>
-                                    <span class="badge bg-success ms-2">Now</span>
-                                <?php endif; ?>
-                            </div>
-                        <?php $idx++; endforeach; ?>
-                        <?php if ($order_found['status'] === 'cancelled'): ?>
-                            <div class="d-flex align-items-center text-danger">
-                                <i class="bi bi-x-circle-fill me-2"></i><span class="fw-bold">Order Cancelled</span>
-                            </div>
-                        <?php endif; ?>
-
-                        <!-- Order Details -->
-                        <hr>
-                        <div class="row small">
-                            <div class="col-6">
-                                <span class="text-muted">Payment Method</span>
-                                <div class="fw-semibold text-uppercase"><?= htmlspecialchars($order_found['payment_method']) ?></div>
-                            </div>
-                            <div class="col-6">
-                                <span class="text-muted">Payment Status</span>
-                                <div>
-                                    <span class="badge bg-<?= $order_found['payment_status'] === 'completed' ? 'success' : ($order_found['payment_status'] === 'failed' ? 'danger' : 'warning') ?>">
-                                        <?= ucfirst($order_found['payment_status']) ?>
-                                    </span>
+                        <h3 class="h6 fw-bold mt-4 mb-3"><i class="bi bi-truck me-2 text-muted"></i>Delivery status</h3>
+                        <div class="order-timeline">
+                            <?php
+                            $steps = ['pending' => 'Order placed', 'processing' => 'Processing', 'shipped' => 'Shipped', 'delivered' => 'Delivered'];
+                            $current_idx = array_search($order_found['status'], array_keys($steps), true);
+                            $idx = 0;
+                            foreach ($steps as $key => $label):
+                                $done = $order_found['status'] !== 'cancelled' && $current_idx !== false && $idx <= $current_idx;
+                                $current = $key === $order_found['status'];
+                            ?>
+                                <div class="timeline-step <?= $done ? 'done' : '' ?> <?= $current ? 'current' : '' ?>">
+                                    <span class="timeline-step__dot"><i class="bi <?= $done ? 'bi-check-lg' : 'bi-circle' ?>"></i></span>
+                                    <span class="timeline-label"><?= $label ?><?php if ($current): ?> <span class="badge bg-success ms-1">Now</span><?php endif; ?></span>
                                 </div>
+                            <?php $idx++; endforeach; ?>
+                            <?php if ($order_found['status'] === 'cancelled'): ?>
+                                <div class="timeline-step cancelled">
+                                    <span class="timeline-step__dot"><i class="bi bi-x-lg"></i></span>
+                                    <span class="timeline-label">Order cancelled</span>
+                                </div>
+                            <?php endif; ?>
+                        </div>
+
+                        <div class="track-order-meta">
+                            <div>
+                                <span>Payment method</span>
+                                <strong class="text-uppercase"><?= htmlspecialchars($order_found['payment_method']) ?></strong>
                             </div>
-                            <div class="col-12 mt-3">
-                                <span class="text-muted">Placed On</span>
-                                <div class="fw-semibold"><?= date('d M Y, h:i A', strtotime($order_found['created_at'])) ?></div>
+                            <div>
+                                <span>Payment status</span>
+                                <strong><?= htmlspecialchars(ucfirst($order_found['payment_status'])) ?></strong>
                             </div>
-                            <div class="col-12 mt-2">
-                                <span class="text-muted">Shipping To</span>
-                                <div class="fw-semibold"><?= htmlspecialchars($order_found['customer_address']) ?></div>
+                            <div>
+                                <span>Placed on</span>
+                                <strong><?= date('d M Y, h:i A', strtotime($order_found['created_at'])) ?></strong>
+                            </div>
+                            <div>
+                                <span>Shipping to</span>
+                                <strong><?= htmlspecialchars($order_found['customer_address']) ?></strong>
                             </div>
                             <?php if (!empty($order_found['delivery_slot'])): ?>
-                            <div class="col-12 mt-2">
-                                <span class="text-muted">Delivery Slot</span>
-                                <div class="fw-semibold"><?= htmlspecialchars($order_found['delivery_slot']) ?></div>
-                            </div>
+                                <div>
+                                    <span>Delivery slot</span>
+                                    <strong><?= htmlspecialchars($order_found['delivery_slot']) ?></strong>
+                                </div>
                             <?php endif; ?>
                         </div>
                     </div>
+                </section>
+            <?php else: ?>
+                <div class="panel empty-state">
+                    <i class="bi bi-geo-alt"></i>
+                    <h4>Track any order</h4>
+                    <p>Your delivery timeline, payment status and items will appear here after you look up an order.</p>
+                    <a href="shop.php" class="btn btn-accent">Continue shopping <i class="bi bi-arrow-right ms-1"></i></a>
                 </div>
-            </div>
+            <?php endif; ?>
         </div>
-    <?php endif; ?>
+    </div>
 </div>
 
 <!-- ======== Footer ======== -->

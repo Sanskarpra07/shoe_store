@@ -49,88 +49,101 @@ $items = mysqli_stmt_get_result($items_stmt);
 ?>
 <!DOCTYPE html>
 <html lang="en">
-<!-- ======== <head> ======== -->
 <head>
     <meta charset="UTF-8">
     <link rel="icon" type="image/png" href="assets/img/favicon.png">
     <link rel="shortcut icon" type="image/x-icon" href="favicon.ico">
-    <title>Invoice #<?= $order['oid'] ?> - MegaFoot</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice #<?= (int) $order['oid'] ?> - MegaFoot</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        @media print { .no-print { display: none !important; } body { font-size: 12px; } }
-        .invoice-box { max-width: 700px; margin: 0 auto; padding: 30px; }
-        .brand { font-weight: 700; font-size: 20px; color: #1a1a2e; }
-        .line-total { font-weight: 600; }
-    </style>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="assets/css/frontend.css" rel="stylesheet">
 </head>
 <body>
-<!-- ======== Invoice Content ======== -->
-<div class="invoice-box">
-    <!-- ======== Invoice Header ======== -->
-    <div class="d-flex justify-content-between align-items-start mb-4">
-        <div>
-            <div class="brand">MegaFoot</div>
-            <div class="small text-muted">Durbar Marg, Kathmandu, Nepal</div>
-            <div class="small text-muted">info@megafoot.com | +977-1-456789</div>
-        </div>
-        <div class="text-end">
-            <h4 class="fw-bold mb-1">INVOICE</h4>
-            <div class="small">Invoice #: <strong>#<?= $order['oid'] ?></strong></div>
-            <div class="small text-muted"><?= date('d M Y, h:i A', strtotime($order['created_at'])) ?></div>
-        </div>
-    </div>
-    <hr>
 
-    <!-- ======== Billing & Payment Info ======== -->
-    <div class="row my-4">
-        <div class="col-6">
-            <h6 class="text-muted">BILL TO</h6>
-            <strong><?= htmlspecialchars($order['customer_name']) ?></strong><br>
-            <?= htmlspecialchars($order['customer_email']) ?><br>
-            <?php if ($order['customer_phone']): ?><?= htmlspecialchars($order['customer_phone']) ?><br><?php endif; ?>
-            <?= htmlspecialchars($order['customer_address']) ?>
+<div class="invoice-page">
+    <div class="invoice-doc">
+        <!-- ======== Invoice Header ======== -->
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+            <div class="invoice-brand">
+                <span class="invoice-brand__mark"><i class="bi bi-bag-heart"></i></span>
+                <div>
+                    <div class="invoice-brand__name">MegaFoot</div>
+                    <div class="small text-muted">Durbar Marg, Kathmandu, Nepal</div>
+                    <div class="small text-muted">info@megafoot.com · +977-1-456789</div>
+                </div>
+            </div>
+            <div class="text-md-end">
+                <h1 class="h3 mb-1">Invoice</h1>
+                <div class="small"><strong>#<?= (int) $order['oid'] ?></strong></div>
+                <div class="small text-muted"><?= date('d M Y, h:i A', strtotime($order['created_at'])) ?></div>
+            </div>
         </div>
-        <div class="col-6 text-end">
-            <h6 class="text-muted">PAYMENT</h6>
-            <div>Method: <strong class="text-uppercase"><?= strtoupper($order['payment_method']) ?></strong></div>
-            <div>Status: <span class="badge bg-<?= $order['payment_status']==='completed'?'success':'warning' ?>"><?= ucfirst($order['payment_status']) ?></span></div>
-            <div>Order Status: <span class="badge bg-info"><?= ucfirst($order['status']) ?></span></div>
-            <?php if (!empty($order['delivery_slot'])): ?>
-            <div>Delivery Slot: <strong><?= htmlspecialchars($order['delivery_slot']) ?></strong></div>
-            <?php endif; ?>
+
+        <hr class="my-4">
+
+        <!-- ======== Billing & Payment Info ======== -->
+        <div class="invoice-meta">
+            <div>
+                <h2>Bill to</h2>
+                <strong><?= htmlspecialchars($order['customer_name']) ?></strong><br>
+                <?= htmlspecialchars($order['customer_email']) ?><br>
+                <?php if ($order['customer_phone']): ?><?= htmlspecialchars($order['customer_phone']) ?><br><?php endif; ?>
+                <?= nl2br(htmlspecialchars($order['customer_address'])) ?>
+            </div>
+            <div>
+                <h2>Payment</h2>
+                <div class="small mb-1">Method: <strong class="text-uppercase"><?= htmlspecialchars($order['payment_method']) ?></strong></div>
+                <div class="small mb-1">Payment: <span class="badge order-status-<?= $order['payment_status'] === 'completed' ? 'delivered' : ($order['payment_status'] === 'failed' ? 'cancelled' : 'pending') ?>"><?= htmlspecialchars(ucfirst($order['payment_status'])) ?></span></div>
+                <div class="small mb-1">Order: <span class="badge order-status-<?= htmlspecialchars($order['status']) ?>"><?= htmlspecialchars(ucfirst($order['status'])) ?></span></div>
+                <?php if (!empty($order['delivery_slot'])): ?>
+                    <div class="small">Delivery slot: <strong><?= htmlspecialchars($order['delivery_slot']) ?></strong></div>
+                <?php endif; ?>
+            </div>
         </div>
+
+        <!-- ======== Order Items Table ======== -->
+        <div class="table-responsive">
+            <table class="table invoice-table">
+                <thead>
+                    <tr>
+                        <th>Item</th>
+                        <th class="text-center">Qty</th>
+                        <th class="text-end">Price</th>
+                        <th class="text-end">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                <?php while ($item = mysqli_fetch_assoc($items)): ?>
+                    <tr>
+                        <td><?= htmlspecialchars($item['product_name']) ?></td>
+                        <td class="text-center"><?= (int) $item['quantity'] ?></td>
+                        <td class="text-end">NPR <?= number_format($item['price'], 2) ?></td>
+                        <td class="text-end fw-semibold">NPR <?= number_format($item['price'] * $item['quantity'], 2) ?></td>
+                    </tr>
+                <?php endwhile; ?>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ======== Totals ======== -->
+        <div class="invoice-totals">
+            <div><span>Subtotal</span><span>NPR <?= number_format($order['total_amount'], 2) ?></span></div>
+            <div><span>Delivery</span><span class="text-success fw-semibold">Free</span></div>
+            <div class="grand-total"><span>Grand total</span><span>NPR <?= number_format($order['total_amount'], 2) ?></span></div>
+        </div>
+
+        <div class="text-center text-muted small mt-4">Thank you for shopping with MegaFoot!</div>
     </div>
 
-    <!-- ======== Order Items Table ======== -->
-    <div class="table-responsive">
-        <table class="table">
-            <thead class="table-light">
-                <tr><th>Item</th><th class="text-center">Qty</th><th class="text-end">Unit Price</th><th class="text-end">Total</th></tr>
-            </thead>
-            <tbody>
-            <?php while ($item = mysqli_fetch_assoc($items)): ?>
-                <tr>
-                    <td><?= htmlspecialchars($item['product_name']) ?></td>
-                    <td class="text-center"><?= $item['quantity'] ?></td>
-                    <td class="text-end">NPR <?= number_format($item['price'], 2) ?></td>
-                    <td class="text-end line-total">NPR <?= number_format($item['price'] * $item['quantity'], 2) ?></td>
-                </tr>
-            <?php endwhile; ?>
-            </tbody>
-            <tfoot>
-                <tr><td colspan="3" class="text-end fw-bold">Grand Total</td><td class="text-end fw-bold">NPR <?= number_format($order['total_amount'], 2) ?></td></tr>
-            </tfoot>
-        </table>
+    <!-- ======== Print / Back Actions ======== -->
+    <div class="text-center no-print my-4 d-flex justify-content-center flex-wrap gap-2">
+        <button onclick="window.print()" class="btn btn-dark"><i class="bi bi-printer me-1"></i>Print invoice</button>
+        <a href="my_orders.php?view=<?= (int) $order['oid'] ?>" class="btn btn-outline-dark">Back to order</a>
+        <a href="shop.php" class="btn btn-outline-secondary">Continue shopping</a>
     </div>
-
-    <!-- ======== Thank You ======== -->
-    <div class="text-center text-muted small mt-4">Thank you for shopping with MegaFoot!</div>
 </div>
 
-<!-- ======== Print / Back Actions ======== -->
-<div class="text-center no-print my-4">
-    <button onclick="window.print()" class="btn btn-dark"><i class="bi bi-printer me-1"></i>Print Invoice</button>
-    <a href="my_orders.php" class="btn btn-outline-secondary ms-2">Back to My Orders</a>
-</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
